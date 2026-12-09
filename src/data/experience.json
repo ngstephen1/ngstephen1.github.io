@@ -1,5 +1,31 @@
 [
   {
+    "title": "Lô!",
+    "alias": "lo-discover",
+    "imageAlias": "lo-discover",
+    "imageFit": "contain",
+    "hideHero": true,
+    "type": "product",
+    "headline": "Applied AI Engineer at Lô!",
+    "searchDescription": "Lô! helps friends discover and rank restaurants, cafés, bars, and hidden gems across Vietnam.",
+    "descriptionFirst": true,
+    "longDescription": "I’m the Applied AI Engineer on the Lô! team. Our app helps people find places to go, share their favorites, and plan a day out together.",
+    "links": [
+      {
+        "name": "Visit Lô!",
+        "url": "link-outline.svg",
+        "link": "https://www.lodiscover.com/"
+      }
+    ],
+    "mediaFrames": [
+      {
+        "type": "image",
+        "src": "/search-img/lo-discover-team.webp",
+        "alt": "The Lô! team: Nam Nguyen, Khanh Pham, Phuc Dinh, Thu Cao, and Stephen Nguyen, Applied AI Engineer."
+      }
+    ]
+  },
+  {
     "title": "Google DeepMind Research at Virginia Tech",
     "alias": "deepmind-research",
     "imageAlias": "research-sealqa",
