@@ -147,16 +147,6 @@
     ]
   },
   {
-    "title": "Fidorn",
-    "alias": "fidorn",
-    "initials": "Fi",
-    "hideHero": true,
-    "headline": "Data Scientist — accounting decision support",
-    "timeline": "Sep 2026 - Present",
-    "searchDescription": "Built accounting review workflows for 200 clients and 17,990 transactions.",
-    "longDescription": "As a data scientist at Fidorn, I built Python and AWS workflows that give reviewers a proposed classification and its supporting evidence. I used DynamoDB to coordinate 18,190 review tasks. In a concurrency test, 30 simulated reviewers completed 95 tasks exactly once."
-  },
-  {
     "title": "MoMo",
     "alias": "momo",
     "initials": "Mo",
