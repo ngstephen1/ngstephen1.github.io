@@ -88,7 +88,7 @@
   {
     "title": "Fair lending research",
     "alias": "fair-lending",
-    "initials": "FL",
+    "iconSrc": "/search-img/fair-lending-illustration.webp",
     "hideHero": true,
     "headline": "Who Gets a Loan When Default Risk Is Uncertain?",
     "timeline": "Fall 2026 · ECON 4994 manuscript",
@@ -98,7 +98,7 @@
   {
     "title": "Top 10 Machine Learning Models for Data Science Practice",
     "alias": "machine-learning-book",
-    "initials": "ML",
+    "iconSrc": "/search-img/amazon-kindle.webp",
     "hideHero": true,
     "headline": "A practical guide to choosing machine learning models",
     "timeline": "Forthcoming book manuscript",
