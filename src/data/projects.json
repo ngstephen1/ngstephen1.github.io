@@ -274,13 +274,25 @@
     "title": "Noteshell",
     "type": "startup",
     "alias": "noteshell",
-    "iconSrc": "/search-img/yc-noteshell.png",
+    "iconSrc": "/search-img/noteshell-app-icon.png",
     "bannerSrc": "/search-img/yc-noteshell.png",
     "headline": "Co-founder of an AI workspace for building apps",
     "timeline": "Sep 2025 - Present",
     "searchDescription": "Built a workspace that turns connected data into React apps, dashboards, and automated workflows.",
     "tech": ["Multimodal Systems", "Agents", "MCP", "Recommendations", "Product", "Startup"],
-    "longDescription": "I co-founded Noteshell and built context-aware agents that use the Model Context Protocol (MCP) to work with connected tools and data. Noteshell ranked in the top 10% of applicants to Y Combinator’s Winter 2025 batch."
+    "longDescription": "I co-founded Noteshell and built context-aware agents that use the Model Context Protocol (MCP) to work with connected tools and data. Noteshell ranked in the top 10% of applicants to Y Combinator’s Winter 2025 batch.",
+    "links": [
+      {
+        "name": "Noteshell website",
+        "url": "link-outline.svg",
+        "link": "https://noteshell.io/"
+      },
+      {
+        "name": "Noteshell on LinkedIn",
+        "url": "linkedin.svg",
+        "link": "https://www.linkedin.com/company/noteshellai"
+      }
+    ]
   },
   {
     "title": "Women-first Finance Agent",

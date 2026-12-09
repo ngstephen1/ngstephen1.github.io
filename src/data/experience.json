@@ -159,12 +159,24 @@
   {
     "title": "Chuchube",
     "alias": "chuchube",
-    "initials": "Ch",
+    "iconSrc": "/search-img/chuchube-workflow.webp",
     "hideHero": true,
     "headline": "Co-founder and Head of AI and Data",
     "timeline": "Feb 2026 - Present",
     "searchDescription": "Co-developed a desktop coding agent for macOS and Windows.",
-    "longDescription": "As co-founder and head of AI and data at Chuchube, I helped build an Electron and Node.js application that brings planning, coding, execution, and review into one workflow. My work focused on how developers supervise the agent’s actions and review the code it produces."
+    "longDescription": "As co-founder and head of AI and data at Chuchube, I helped build an Electron and Node.js application that brings planning, coding, execution, and review into one workflow. My work focused on how developers supervise the agent’s actions and review the code it produces.",
+    "links": [
+      {
+        "name": "Chuchube Workflow",
+        "url": "link-outline.svg",
+        "link": "https://workflow.chuchube.co/"
+      },
+      {
+        "name": "Chuchube on LinkedIn",
+        "url": "linkedin.svg",
+        "link": "https://www.linkedin.com/company/chuchube"
+      }
+    ]
   },
   {
     "title": "Reddit Devvit",
