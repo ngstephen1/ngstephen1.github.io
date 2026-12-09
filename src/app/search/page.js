@@ -139,7 +139,7 @@ const workExperienceBadges = [
       },
       {
         alt: "MATLAB",
-        src: "https://img.shields.io/badge/MATLAB-0076A8?style=for-the-badge&logo=mathworks&logoColor=white",
+        src: "/stack-badges/matlab.svg",
       },
       {
         alt: "HTML5",
@@ -157,6 +157,7 @@ const workExperienceBadges = [
         alt: "C++",
         src: "https://img.shields.io/badge/C++-00599C?style=for-the-badge&logo=c%2B%2B&logoColor=white",
       },
+      { alt: "JavaScript", src: "/stack-badges/javascript.svg" },
     ],
   },
   {
@@ -197,7 +198,7 @@ const workExperienceBadges = [
       },
       {
         alt: "XGBoost",
-        src: "https://img.shields.io/badge/XGBoost-EC4D37?style=for-the-badge",
+        src: "/stack-badges/xgboost.svg",
       },
       {
         alt: "TensorRT",
@@ -209,7 +210,7 @@ const workExperienceBadges = [
       },
       {
         alt: "LangChain",
-        src: "https://img.shields.io/badge/LangChain-000000?style=for-the-badge",
+        src: "/stack-badges/langchain.svg",
       },
       {
         alt: "Hugging Face",
@@ -261,8 +262,18 @@ const workExperienceBadges = [
       },
       {
         alt: "REST API",
-        src: "https://img.shields.io/badge/REST%20API-FF6F00?style=for-the-badge",
+        src: "/stack-badges/rest-api.svg",
       },
+      { alt: "vLLM", src: "/stack-badges/vllm.svg" },
+      { alt: "RAG", src: "/stack-badges/rag.svg" },
+      { alt: "MCP", src: "/stack-badges/mcp.svg" },
+      { alt: "Fireworks AI", src: "/stack-badges/fireworks-ai.svg" },
+      { alt: "PyArrow", src: "/stack-badges/pyarrow.svg" },
+      { alt: "Matplotlib", src: "/stack-badges/matplotlib.svg" },
+      { alt: "Express.js", src: "/stack-badges/express-js.svg" },
+      { alt: "Pydantic", src: "/stack-badges/pydantic.svg" },
+      { alt: "SQLAlchemy", src: "/stack-badges/sqlalchemy.svg" },
+      { alt: "Uvicorn", src: "/stack-badges/uvicorn.svg" },
     ],
   },
   {
@@ -271,11 +282,11 @@ const workExperienceBadges = [
     items: [
       {
         alt: "Microsoft Azure",
-        src: "https://img.shields.io/badge/Microsoft%20Azure-0078D4?style=for-the-badge&logo=microsoftazure&logoColor=white",
+        src: "/stack-badges/microsoft-azure.svg",
       },
       {
         alt: "AWS",
-        src: "https://img.shields.io/badge/AWS-232F3E?style=for-the-badge&logo=amazonaws&logoColor=white",
+        src: "/stack-badges/aws.svg",
       },
       {
         alt: "IBM",
@@ -311,7 +322,7 @@ const workExperienceBadges = [
       },
       {
         alt: "Cosmos DB",
-        src: "https://img.shields.io/badge/Cosmos%20DB-0089D6?style=for-the-badge&logo=azurecosmosdb&logoColor=white",
+        src: "/stack-badges/cosmos-db.svg",
       },
       {
         alt: "Node.js",
@@ -331,7 +342,7 @@ const workExperienceBadges = [
       },
       {
         alt: "SLURM",
-        src: "https://img.shields.io/badge/SLURM-1F2937?style=for-the-badge",
+        src: "/stack-badges/slurm.svg",
       },
       {
         alt: "NVIDIA GPUs",
@@ -355,7 +366,7 @@ const workExperienceBadges = [
       },
       {
         alt: "BrowserStack",
-        src: "https://img.shields.io/badge/BrowserStack-FF7A00?style=for-the-badge&logo=browserstack&logoColor=white",
+        src: "/stack-badges/browserstack.svg",
       },
       {
         alt: "Selenium",
@@ -367,7 +378,7 @@ const workExperienceBadges = [
       },
       {
         alt: "Harness",
-        src: "https://img.shields.io/badge/Harness-3C3C3C?style=for-the-badge",
+        src: "/stack-badges/harness.svg",
       },
       {
         alt: "Alibaba Cloud",
@@ -391,7 +402,7 @@ const workExperienceBadges = [
       },
       {
         alt: "QMetry",
-        src: "https://img.shields.io/badge/QMetry-1E90FF?style=for-the-badge",
+        src: "/stack-badges/qmetry.svg",
       },
       {
         alt: "Figma",
@@ -403,12 +414,51 @@ const workExperienceBadges = [
       },
       {
         alt: "Power BI",
-        src: "https://img.shields.io/badge/Power%20BI-F2C811?style=for-the-badge&logo=powerbi&logoColor=black",
+        src: "/stack-badges/power-bi.svg",
       },
       {
         alt: "Tableau",
-        src: "https://img.shields.io/badge/Tableau-E97627?style=for-the-badge&logo=tableau&logoColor=white",
+        src: "/stack-badges/tableau.svg",
       },
+      { alt: "DuckDB", src: "/stack-badges/duckdb.svg" },
+      { alt: "Parquet", src: "/stack-badges/parquet.svg" },
+      { alt: "SQLite", src: "/stack-badges/sqlite.svg" },
+      { alt: "Supabase", src: "/stack-badges/supabase.svg" },
+      { alt: "Redis", src: "/stack-badges/redis.svg" },
+      { alt: "Apache Spark", src: "/stack-badges/apache-spark.svg" },
+      { alt: "Hadoop", src: "/stack-badges/hadoop.svg" },
+      { alt: "Databricks", src: "/stack-badges/databricks.svg" },
+      { alt: "pgvector", src: "/stack-badges/pgvector.svg" },
+      { alt: "Jupyter", src: "/stack-badges/jupyter.svg" },
+      { alt: "Terraform", src: "/stack-badges/terraform.svg" },
+      { alt: "CI/CD", src: "/stack-badges/ci-cd.svg" },
+      { alt: "GitHub Actions", src: "/stack-badges/github-actions.svg" },
+      { alt: "IBM watsonx.ai", src: "/stack-badges/ibm-watsonx-ai.svg" },
+    ],
+  },
+  {
+    title: "cloud services",
+    items: [
+      { alt: "Cloud Run", src: "/stack-badges/cloud-run.svg" },
+      { alt: "Vertex AI", src: "/stack-badges/vertex-ai.svg" },
+      { alt: "Cloud Storage", src: "/stack-badges/cloud-storage.svg" },
+      { alt: "Firestore", src: "/stack-badges/firestore.svg" },
+      { alt: "AWS Bedrock", src: "/stack-badges/aws-bedrock.svg" },
+      { alt: "Amazon Nova", src: "/stack-badges/amazon-nova.svg" },
+      { alt: "EC2", src: "/stack-badges/ec2.svg" },
+      { alt: "S3", src: "/stack-badges/s3.svg" },
+      { alt: "Lambda", src: "/stack-badges/lambda.svg" },
+      { alt: "Bedrock AgentCore", src: "/stack-badges/bedrock-agentcore.svg" },
+      { alt: "DynamoDB", src: "/stack-badges/dynamodb.svg" },
+      { alt: "Aurora / RDS", src: "/stack-badges/aurora-rds.svg" },
+      { alt: "CloudWatch", src: "/stack-badges/cloudwatch.svg" },
+      { alt: "AWS WAF", src: "/stack-badges/aws-waf.svg" },
+      { alt: "AWS IAM", src: "/stack-badges/aws-iam.svg" },
+      { alt: "AWS KMS", src: "/stack-badges/aws-kms.svg" },
+      { alt: "Amazon ECR", src: "/stack-badges/amazon-ecr.svg" },
+      { alt: "CloudFormation", src: "/stack-badges/cloudformation.svg" },
+      { alt: "Azure AI", src: "/stack-badges/azure-ai.svg" },
+      { alt: "Azure Blob Storage", src: "/stack-badges/azure-blob-storage.svg" },
     ],
   },
 ];

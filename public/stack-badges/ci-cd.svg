@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="83" height="28" viewBox="0 0 83 28" role="img" aria-label="CI/CD">
+  <rect width="83" height="28" fill="#3F4860"/>
+  <g transform="translate(9.000 7.000) scale(0.583333)" fill="#fff" color="#fff"><g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/></g></g>
+  <text x="32" y="18" fill="#fff" font-family="Verdana, Geneva, sans-serif" font-size="10" font-weight="700" letter-spacing="1.35">CI/CD</text>
+</svg>

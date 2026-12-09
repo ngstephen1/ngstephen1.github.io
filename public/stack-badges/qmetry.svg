@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="28" viewBox="0 0 96 28" role="img" aria-label="QMetry">
+  <rect width="96" height="28" fill="#1768B3"/>
+  <g transform="translate(9.000 7.000) scale(0.583333)" fill="#fff" color="#fff"><path fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5h8m-8 7h8m-8 7h8M3 17l2 2l4-4M3 7l2 2l4-4"/></g>
+  <text x="32" y="18" fill="#fff" font-family="Verdana, Geneva, sans-serif" font-size="10" font-weight="700" letter-spacing="1.35">QMETRY</text>
+</svg>

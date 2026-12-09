@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="109" height="28" viewBox="0 0 109 28" role="img" aria-label="PyArrow">
+  <rect width="109" height="28" fill="#285570"/>
+  <g transform="translate(9.000 7.000) scale(0.583333)" fill="#fff" color="#fff"><path fill="#fff" d="m0 2l10 10L0 22v-4l6-6l-6-6zm7 0l10 10L7 22v-4l6-6l-6-6zm7 0l10 10l-10 10v-4l6-6l-6-6z"/></g>
+  <text x="32" y="18" fill="#fff" font-family="Verdana, Geneva, sans-serif" font-size="10" font-weight="700" letter-spacing="1.35">PYARROW</text>
+</svg>

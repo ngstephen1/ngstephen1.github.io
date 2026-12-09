@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="77" height="28" viewBox="0 0 77 28" role="img" aria-label="vLLM">
+  <rect width="77" height="28" fill="#3431A1"/>
+  <g transform="translate(9.000 7.000) scale(0.583333)" fill="#fff" color="#fff"><path fill="#fff" d="m23.6 0l-8.721 4.59L9.829 24h7.41zM9.83 24V5.142H.4Z"/></g>
+  <text x="32" y="18" fill="#fff" font-family="Verdana, Geneva, sans-serif" font-size="10" font-weight="700" letter-spacing="1.35">VLLM</text>
+</svg>
