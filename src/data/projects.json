@@ -93,7 +93,14 @@
     "headline": "Who Gets a Loan When Default Risk Is Uncertain?",
     "timeline": "Fall 2026 · ECON 4994 manuscript",
     "searchDescription": "Compared lending decisions for 100,000 synthetic applicants under a common budget.",
-    "longDescription": "For my Virginia Tech research manuscript with faculty supervisor Dr. Sergio Barrera, I simulated 80,000 training cases and 20,000 evaluation cases. I compared ordinary least squares, a model with an explicit minority risk penalty, and gradient-boosted trees. A simulated $1.826 billion lending budget let me compare approval rates, group disparities, and expected profit under the same lending constraints."
+    "longDescription": "For my Virginia Tech research manuscript with faculty supervisor Dr. Sergio Barrera, I simulated 80,000 training cases and 20,000 evaluation cases. I compared ordinary least squares, a model with an explicit minority risk penalty, and gradient-boosted trees. A simulated $1.826 billion lending budget let me compare approval rates, group disparities, and expected profit under the same lending constraints.",
+    "links": [
+      {
+        "name": "Read the manuscript (PDF)",
+        "url": "link-outline.svg",
+        "link": "/papers/fair-lending-manuscript.pdf"
+      }
+    ]
   },
   {
     "title": "Top 10 Machine Learning Models for Data Science Practice",

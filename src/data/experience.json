@@ -30,11 +30,11 @@
     "alias": "deepmind-research",
     "imageAlias": "research-sealqa",
     "descriptionFirst": true,
-    "headline": "SealQA at ICLR 2026, cited by Microsoft, Amazon, and 30+ others",
+    "headline": "SealQA at ICLR 2026, cited by Microsoft, Amazon, and 85+ others",
     "timeline": "Jan 2025 - Present",
     "type": "research",
     "searchDescription": "Frontier LLMs perform poorly on SealQA. Scalable RAG evaluation infrastructure with crawling, search-noise injection, retrieval, reranking.",
-    "highlightText": "Researching with Dr. Tu Vu at the intersection of search and large language models. I am the second author on SealQA, accepted to ICLR 2026. Our work focuses on scalable evaluation for search-engine-augmented LLMs, including data crawling, search-noise injection, retrieval, reranking, and multi-document reasoning. We also released the associated dataset on Hugging Face, where it reached about 20K downloads.",
+    "highlightText": "Researching with Dr. Tu Vu at the intersection of search and large language models. I am the second author on SealQA, accepted to ICLR 2026. Our work focuses on scalable evaluation for search-engine-augmented LLMs, including data crawling, search-noise injection, retrieval, reranking, and multi-document reasoning. We also released the associated dataset on Hugging Face, where it has reached 50K+ downloads.",
     "longDescription": "I used Seal-0, Seal-Hard, and LongSeal to study how models reason when search results contain conflicting or irrelevant evidence, including distractors in long contexts.",
     "tech": ["Python", "RAG", "Search LLMs", "Agentic Tools"],
     "mediaFrames": [
