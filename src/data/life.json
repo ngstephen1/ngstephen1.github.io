@@ -77,9 +77,28 @@
     "descriptionFirst": true,
     "mediaFrames": [
       {
+        "type": "image",
+        "src": "/search-img/tedx-greenwich-2026-stage.webp",
+        "alt": "Stephen speaking at TEDxGreenwich University HCM with a photo of his earlier guitar performance projected behind him.",
+        "caption": "2026 · “The Coming Wave of AI and Human Spirit” · TEDxGreenwich University HCM"
+      },
+      {
         "type": "embed",
         "src": "https://www.youtube.com/embed/k6PSbablY-o?start=1",
         "alt": "The Coming Wave of AI and Human Spirit at TEDxGreenwich University HCM"
+      },
+      {
+        "type": "image",
+        "src": "/search-img/tedx-greenwich-2026-slide.webp",
+        "alt": "Stephen holding a microphone beside a slide showing his 2025 chat statistics.",
+        "caption": "My 2025 chat statistics on screen during the 2026 Greenwich talk."
+      },
+      {
+        "type": "image",
+        "src": "/search-img/tedx-2023-guitar.webp",
+        "alt": "Stephen seated on stage playing an acoustic guitar during his 2023 TEDx talk.",
+        "caption": "2023 · “A Wary but Positive Look at AI” · Amsterdam Highschool",
+        "layout": "compact"
       }
     ],
     "links": [
