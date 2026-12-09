@@ -117,7 +117,7 @@
   {
     "title": "Virginia Tech",
     "alias": "ongoing-vt-research",
-    "initials": "VT",
+    "iconSrc": "/search-img/virginia-tech-research-logo.png",
     "hideHero": true,
     "headline": "Ongoing research at Virginia Tech",
     "timeline": "Research in progress",
@@ -149,7 +149,7 @@
   {
     "title": "MoMo",
     "alias": "momo",
-    "initials": "Mo",
+    "iconSrc": "/search-img/momo-logo.webp",
     "hideHero": true,
     "headline": "NLP Research Engineer — multilingual voice assistants",
     "timeline": "Jun 2026 - Sep 2026",
@@ -188,7 +188,7 @@
   {
     "title": "Reddit Devvit",
     "alias": "reddit-devvit",
-    "initials": "RD",
+    "iconSrc": "/search-img/reddit-devvit-logo.png",
     "hideHero": true,
     "headline": "Open-source contributor — moderation tools",
     "timeline": "Mar 2026 - Jun 2026",
