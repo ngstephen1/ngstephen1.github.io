@@ -502,7 +502,7 @@ export default function Search() {
       );
     }
 
-    if (imageAlias) {
+    if (imageAlias && !data.initials) {
       if (data.imageFit === "contain") {
         return (
           <div
@@ -541,7 +541,7 @@ export default function Search() {
           banner ? "h-full w-full text-3xl" : "h-24 w-24 text-lg"
         }`}
       >
-        {data.title.slice(0, 2).toUpperCase()}
+        {data.initials || data.title.slice(0, 2).toUpperCase()}
       </div>
     );
   };
@@ -722,6 +722,17 @@ export default function Search() {
               <div className="w-full font-thin">{data.longDescription}</div>
             )}
 
+            {data.studies?.map((study) => (
+              <section
+                key={study.title}
+                className="w-full rounded-lg border border-white/10 px-4 py-3"
+              >
+                <h3 className="text-xl">{study.title}</h3>
+                <p className="mb-2 text-sm text-accent-text">{study.byline}</p>
+                <p>{study.description}</p>
+              </section>
+            ))}
+
             {DetailComponent && !data.detailFirst && <DetailComponent />}
 
             {!!data.tech?.length && (
@@ -761,7 +772,7 @@ export default function Search() {
             toward academics, storytelling, and a broader creative life.
           </h2>
           <h2 className="text-lg opacity-70">
-            I gave a TEDx speech on AI, explored long stretches of self-growth,
+            I gave two TEDx talks on AI, explored long stretches of self-growth,
             adapted to living far from home, and kept returning to music as a
             personal north star.
           </h2>

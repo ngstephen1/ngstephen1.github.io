@@ -48,6 +48,16 @@
     ]
   },
   {
+    "title": "Student music",
+    "alias": "student-music",
+    "initials": "♫",
+    "hideHero": true,
+    "headline": "Ensemble treasurer and guitarist",
+    "timeline": "Virginia Tech",
+    "searchDescription": "I served as ensemble treasurer and played guitar with other student musicians.",
+    "longDescription": "At Virginia Tech I took on the treasurer role in a student ensemble. Playing guitar with other musicians gave me another way to participate in the campus music community."
+  },
+  {
     "title": "Brave & Love",
     "alias": "brave-love",
     "imageAlias": "spont",
@@ -60,10 +70,10 @@
     "title": "Confidence",
     "alias": "confidence",
     "imageAlias": "tedx-cert",
-    "headline": "TEDx Speech: A Wary but Positive Look at AI",
-    "timeline": "June 20 2023",
-    "searchDescription": "From a sitting duck to a motivational speaker, I aim to ignite hearts and minds, encouraging everyone to pursue their happinesses in life.",
-    "longDescription": "Giving a TEDx talk taught me how to turn uncertainty into voice. It was one of the first moments where I felt comfortable translating big technical ideas into something human and memorable."
+    "headline": "Speaking about AI at TEDx",
+    "timeline": "Jun 2023 and 2026",
+    "searchDescription": "I spoke at TEDx in Amsterdam in 2023 and at the University of Greenwich in 2026.",
+    "longDescription": "On June 20, 2023, I gave “A Wary but Positive Look at AI” at Amsterdam Highschool. It was one of the first times I felt comfortable translating big technical ideas into something human and memorable. In 2026, I spoke about AI again at TEDx at the University of Greenwich."
   },
   {
     "title": "Growth",

@@ -36,8 +36,8 @@
     "bannerSrc": "/search-img/AWS_Winner.jpg",
     "headline": "Multi-agent copilot that saved 120 seconds per application",
     "timeline": "AWS Hackathon 2026 - 13,000+ Participants",
-    "searchDescription": "Built action-taking agents that auto-plan, prefill forms, and adapt end-to-end across job application flows.",
-    "longDescription": "Built with AWS Bedrock, Amazon Nova, Nova Act, OpenClaw, Python, TypeScript, and Docker, AI Hire AI acted as a multi-agent copilot for job applications. The system saved roughly 120 seconds per application by running applications in parallel with agents that could plan, prefill forms, and adapt actions end to end. I also built a recruiter agent that performed automatic social screening and adjusted its behavior across recruiter platforms.",
+    "searchDescription": "Won the AWS Feedback Prize at the 2026 hackathon for a copilot that plans and prefills job applications.",
+    "longDescription": "Built with AWS Bedrock, Amazon Nova, Nova Act, OpenClaw, Python, TypeScript, and Docker, AI Hire AI acted as a multi-agent copilot for job applications. The system saved roughly 120 seconds per application by running applications in parallel with agents that could plan, prefill forms, and adapt actions end to end. I also built a recruiter agent that performed automatic social screening and adjusted its behavior across recruiter platforms. AI Hire AI won the 2026 AWS Feedback Prize.",
     "tech": ["AWS Bedrock", "Amazon Nova", "Nova Act", "OpenClaw", "Python", "TypeScript", "Docker"],
     "videoEmbed": "https://www.youtube.com/embed/P7I0xYGE_fA",
     "mediaFrames": [
@@ -84,6 +84,26 @@
         "link": "https://youtu.be/P7I0xYGE_fA"
       }
     ]
+  },
+  {
+    "title": "Fair lending research",
+    "alias": "fair-lending",
+    "initials": "FL",
+    "hideHero": true,
+    "headline": "Who Gets a Loan When Default Risk Is Uncertain?",
+    "timeline": "Fall 2026 · ECON 4994 manuscript",
+    "searchDescription": "Compared lending decisions for 100,000 synthetic applicants under a common budget.",
+    "longDescription": "For my Virginia Tech research manuscript with faculty supervisor Dr. Sergio Barrera, I simulated 80,000 training cases and 20,000 evaluation cases. I compared ordinary least squares, a model with an explicit minority risk penalty, and gradient-boosted trees. A simulated $1.826 billion lending budget let me compare approval rates, group disparities, and expected profit under the same lending constraints."
+  },
+  {
+    "title": "Top 10 Machine Learning Models for Data Science Practice",
+    "alias": "machine-learning-book",
+    "initials": "ML",
+    "hideHero": true,
+    "headline": "A practical guide to choosing machine learning models",
+    "timeline": "Forthcoming book manuscript",
+    "searchDescription": "A book with Associate Professor Scott Mutchler on how common models work and when to use them.",
+    "longDescription": "I am writing this book with Associate Professor Scott Mutchler. We cover classification, regression, clustering, dimensionality reduction, anomaly detection, forecasting, and association rules. Each topic pairs pseudocode with the assumptions that shape when a method is appropriate. A Kindle release is planned."
   },
   {
     "title": "Shinhan Bank AI Copilot",
@@ -208,9 +228,9 @@
     "alias": "ai-medical-research-tool",
     "imageAlias": "ibm",
     "headline": "RAG app for trustworthy, page-cited medical syntheses",
-    "timeline": "10-week IBM Challenge 2025",
+    "timeline": "Sep 2025 - Nov 2025 · 10-week IBM Challenge",
     "searchDescription": "Built a medical research tool using watsonx.ai Granite models and parallelized retrieval across dozens of papers.",
-    "longDescription": "This RAG web app was built with Python, Flask, IBM watsonx.ai, IBM Granite, watsonx.data, and React. It generates trustworthy, page-cited medical syntheses for researchers and supports multi-document reasoning across dozens of scientific papers at once by parallelizing retrieval and context chunking through watsonx.data pipelines.",
+    "longDescription": "As an IBM Software Engineer Fellow, I built a retrieval-augmented web app that answers research questions with citations to the source pages. The app searches dozens of papers in parallel using IBM watsonx.data and synthesizes answers with Granite models.",
     "tech": ["Python", "Flask", "IBM watsonx.ai", "IBM Granite", "watsonx.data", "React"],
     "links": []
   },
@@ -256,10 +276,11 @@
     "alias": "noteshell",
     "iconSrc": "/search-img/yc-noteshell.png",
     "bannerSrc": "/search-img/yc-noteshell.png",
-    "headline": "Founding Engineer for Agentic Education",
-    "timeline": "Present",
-    "searchDescription": "YC soon.",
-    "tech": ["Multimodal Systems", "Agents", "MCP", "Recommendations", "Product", "Startup"]
+    "headline": "Co-founder of an AI workspace for building apps",
+    "timeline": "Sep 2025 - Present",
+    "searchDescription": "Built a workspace that turns connected data into React apps, dashboards, and automated workflows.",
+    "tech": ["Multimodal Systems", "Agents", "MCP", "Recommendations", "Product", "Startup"],
+    "longDescription": "I co-founded Noteshell and built context-aware agents that use the Model Context Protocol (MCP) to work with connected tools and data. Noteshell ranked in the top 10% of applicants to Y Combinator’s Winter 2025 batch."
   },
   {
     "title": "Women-first Finance Agent",
@@ -303,12 +324,12 @@
     "alias": "icat-spatial-audio",
     "imageAlias": "spatial-audio",
     "bannerSrc": "/search-img/project-spatial-audio-hero.jpg",
-    "headline": "Automated Generation of Binaural Audio",
+    "headline": "Loopy — automated generation of binaural audio",
     "timeline": "August 2025 - Present",
-    "searchDescription": "Transform any song into an immersive binaural audio experience. Got $1,000 Grant.",
-    "longDescription": "Using Whisper OpenAI, Facebook Demucs, Gemini, and our Tech Studio gears, we built an automated binaural audio pipeline.\nThank you to all professors, mentors at ICAT VT for your support!",
+    "searchDescription": "A $1,000 grant supported our student team’s work turning ordinary songs into spatial audio.",
+    "longDescription": "Loopy received a $1,000 grant. On the ICAT Student SEAD Grant team, I used Demucs to separate the stems of a song and WhisperX to align words and identify speakers. We used a language model to group lyrics into phrases and assigned each phrase a position in 3D space. A voice could move downward on a lyric about falling, or move between left and right as singers traded lines. Thanks to our ICAT professors and mentors for their support.",
     "linksLabel": "Our Advisors",
-    "tech": ["Whisper", "Facebook Demucs", "Python", "PyTorch", "Spatial Audio", "Low Latency"],
+    "tech": ["Whisper", "WhisperX", "Facebook Demucs", "Python", "PyTorch", "Spatial Audio", "Low Latency"],
     "mediaFrames": [
       {
         "type": "image",
@@ -355,12 +376,15 @@
     "alias": "imagine-lab",
     "iconSrc": "/search-img/eeg-vt.jpg",
     "bannerSrc": "/search-img/eeg-vt.jpg",
-    "headline": "EEG pipeline for musical and neurological exploration",
-    "timeline": "Jan 2024 - May 2024",
-    "searchDescription": "Built an EEG preprocessing and feature-extraction pipeline that improved motor-imagery classification accuracy by 18%.",
-    "longDescription": "As an undergraduate researcher in the IMAGINE lab, I worked on movement coding and EEG analysis to explore musical approaches for neurological research. I built an EEG preprocessing and feature-extraction pipeline in Python with MNE, applying ICA, band-pass filtering, and time-frequency features to improve motor-imagery classification accuracy by 18%.",
+    "headline": "Music, Alzheimer’s disease, and EEG analysis",
+    "timeline": "Aug 2023 - May 2024",
+    "searchDescription": "Studied music and social connection in Alzheimer’s care and built an EEG pipeline for motor-imagery classification.",
+    "longDescription": "My work in the lab also included movement coding. In a separate EEG analysis, I built an EEG preprocessing and feature-extraction pipeline in Python with MNE. Applying ICA, band-pass filtering, and time-frequency features improved motor-imagery classification accuracy by 18%.",
     "tech": ["Python", "MNE", "EEG", "ICA", "Signal Processing", "Feature Extraction"],
-    "links": []
+    "links": [],
+    "highlightTexts": [
+      "In Jo Culligan’s IMAGINE Lab, I studied how listening to and playing music might support emotional and social connection for people living with Alzheimer’s disease and their caregivers. The study proposed EEG as a way to examine neurological responses to music."
+    ]
   },
   {
     "title": "Generative AI: Singing Voice Synthesis",
@@ -368,10 +392,10 @@
     "alias": "singing-voice-synthesis",
     "iconSrc": "/search-img/muto-banner.png",
     "bannerSrc": "/search-img/muto-banner.png",
-    "headline": "Working with Google Developer Expert on speech model and data pipeline",
+    "headline": "Training a Vietnamese singing voice with VietAI",
     "timeline": "Nov 2023 - Mar 2024",
-    "searchDescription": "Working with Google Developer Expert on speech model and data pipeline",
-    "longDescription": "Built with Python, PyTorch, and TensorBoard, this project automated music annotation and preprocessing pipelines, reducing per-song preparation time by roughly 12 hours. I also implemented a speech model in PyTorch and trained it on GPU with TensorBoard, making the workflow faster and much easier to iterate on.",
+    "searchDescription": "Trained a vocoder and prepared an 80-hour vocal dataset with note-level labels.",
+    "longDescription": "Working with Bao Dai and Dr. Thang Luong, I trained a vocoder with attention to consonants, vowels, and the alignment of vocals with musical notes. I streamlined annotation and normalization for an 80-hour dataset, saving roughly 12 hours of preparation per song. I used PyTorch for GPU training and TensorBoard to track the runs.",
     "tech": ["Python", "PyTorch", "TensorBoard", "GPU Training", "Audio Processing"],
     "mediaFrames": [
       {

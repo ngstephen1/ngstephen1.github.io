@@ -4,12 +4,12 @@
     "alias": "deepmind-research",
     "imageAlias": "research-sealqa",
     "descriptionFirst": true,
-    "headline": "AI Research, accepted to ICLR, cited by Microsoft, Amazon, 30+ others",
+    "headline": "SealQA at ICLR 2026, cited by Microsoft, Amazon, and 30+ others",
     "timeline": "Jan 2025 - Present",
     "type": "research",
     "searchDescription": "Frontier LLMs perform poorly on SealQA. Scalable RAG evaluation infrastructure with crawling, search-noise injection, retrieval, reranking.",
-    "highlightText": "Researching with Dr. Tu Vu at the intersection of search and large language models. I am the second author on SealQA, accepted to ICLR. Our work focuses on scalable evaluation for search-engine-augmented LLMs, including data crawling, search-noise injection, retrieval, reranking, and multi-document reasoning. We also released the associated dataset on Hugging Face, where it reached about 20K downloads.",
-    "longDescription": "",
+    "highlightText": "Researching with Dr. Tu Vu at the intersection of search and large language models. I am the second author on SealQA, accepted to ICLR 2026. Our work focuses on scalable evaluation for search-engine-augmented LLMs, including data crawling, search-noise injection, retrieval, reranking, and multi-document reasoning. We also released the associated dataset on Hugging Face, where it reached about 20K downloads.",
+    "longDescription": "I used Seal-0, Seal-Hard, and LongSeal to study how models reason when search results contain conflicting or irrelevant evidence, including distractors in long contexts.",
     "tech": ["Python", "RAG", "Search LLMs", "Agentic Tools"],
     "mediaFrames": [
       {
@@ -54,12 +54,13 @@
     "headline": "π^2: Structure-Originated Reasoning Data Improves Long-Context Reasoning Ability of Large Language Models",
     "timeline": "Jan 2025 - Present",
     "type": "research",
-    "searchDescription": "Fully open-source realistic QA generation pipeline that SFT-ing on gpt-oss-20b gains an average of +4.3% absolute accuracy on 4 benchmarks: SealQA, LongBench-v2, Oolong-Synth, OfficeQA.",
+    "searchDescription": "Third author on π². I presented our work on verified reasoning data at COLM 2026 in San Francisco.",
     "highlightTexts": [
-      "We study a pipeline that curates reasoning data from initial structured data for improving long-context reasoning in LLMs.",
-      "We published a fully open-source realistic QA generation pipeline that SFT-ing on gpt-oss-20b gains an average of +4.3% absolute accuracy on 4 benchmarks: SealQA, LongBench-v2, Oolong-Synth, OfficeQA."
+      "We built an open-source pipeline that generates multi-hop questions from structured data and checks answers independently with SQL and Python.",
+      "Our earlier evaluation of GPT-OSS-20B reported a 4.3-point average accuracy gain across SealQA, LongBench-v2, Oolong-Synth, and OfficeQA.",
+      "Version 2 used 922 verified examples. At low reasoning effort, GPT-OSS-20B gained 6.25 points on average across five benchmarks. At high effort it gained 9.97 points on LongSeal."
     ],
-    "longDescription": "",
+    "longDescription": "As third author, I presented the π² poster at COLM 2026 in San Francisco.",
     "tech": ["Long-Context Reasoning", "LLMs", "SQL", "CUDA", "GPU", "vLLM", "NVIDIA H200"],
     "mediaFrames": [
       {
@@ -88,6 +89,78 @@
     ]
   },
   {
+    "title": "Virginia Tech",
+    "alias": "ongoing-vt-research",
+    "initials": "VT",
+    "hideHero": true,
+    "headline": "Ongoing research at Virginia Tech",
+    "timeline": "Research in progress",
+    "searchDescription": "Four studies with Dr. Tu Vu on agent memory, tool learning, mathematical creativity, and human–AI music collaboration.",
+    "longDescription": "I work with Dr. Tu Vu at Virginia Tech on how to evaluate reasoning and creative collaboration.",
+    "studies": [
+      {
+        "title": "WikiContext",
+        "byline": "Third author · Manuscript in preparation",
+        "description": "We study how a search agent can recover earlier evidence from raw traces, compact indexes, and source-linked wiki pages. I contributed to a four-benchmark study of evidence recovery, failures during search, and inference cost."
+      },
+      {
+        "title": "Machine Evolution",
+        "byline": "Third author · Research in progress · Working title",
+        "description": "We study agents that teach themselves to use unfamiliar tools by designing progressively harder tasks from code and documentation. I am developing evaluations that distinguish the quality of the tasks an agent proposes from what it learns by solving them."
+      },
+      {
+        "title": "Creative Math Reasoning",
+        "byline": "Second author · Manuscript in preparation",
+        "description": "We evaluate mathematical correctness, novelty, and proof elegance. I curated 173 problem–solution records from Vietnamese mathematics magazines and annotated 137 solutions, tracing claims to their sources and documenting gaps in proofs."
+      },
+      {
+        "title": "RealMusa / MusicJudgeBench",
+        "byline": "First author · Research in progress",
+        "description": "I study how to evaluate a music collaborator that listens and responds to a musician in real time. I audited 4,027 CMI-Pref and 2,515 MusicPrefs records for conflicting judgments and repeated items, and examined listening times and missing audio in Music Arena."
+      }
+    ]
+  },
+  {
+    "title": "Fidorn",
+    "alias": "fidorn",
+    "initials": "Fi",
+    "hideHero": true,
+    "headline": "Data Scientist — accounting decision support",
+    "timeline": "Sep 2026 - Present",
+    "searchDescription": "Built accounting review workflows for 200 clients and 17,990 transactions.",
+    "longDescription": "As a data scientist at Fidorn, I built Python and AWS workflows that give reviewers a proposed classification and its supporting evidence. I used DynamoDB to coordinate 18,190 review tasks. In a concurrency test, 30 simulated reviewers completed 95 tasks exactly once."
+  },
+  {
+    "title": "MoMo",
+    "alias": "momo",
+    "initials": "Mo",
+    "hideHero": true,
+    "headline": "NLP Research Engineer — multilingual voice assistants",
+    "timeline": "Jun 2026 - Sep 2026",
+    "searchDescription": "Reached 95.3% macro-F1 on customer intent classification using more than 16,000 interactions.",
+    "longDescription": "As an NLP research engineer at MoMo, I trained and evaluated intent classifiers for a multilingual fintech voice assistant. In a separate evaluation, I built a framework that used language models to score response quality and safety across more than 220,000 customer conversations."
+  },
+  {
+    "title": "Chuchube",
+    "alias": "chuchube",
+    "initials": "Ch",
+    "hideHero": true,
+    "headline": "Co-founder and Head of AI and Data",
+    "timeline": "Feb 2026 - Present",
+    "searchDescription": "Co-developed a desktop coding agent for macOS and Windows.",
+    "longDescription": "As co-founder and head of AI and data at Chuchube, I helped build an Electron and Node.js application that brings planning, coding, execution, and review into one workflow. My work focused on how developers supervise the agent’s actions and review the code it produces."
+  },
+  {
+    "title": "Reddit Devvit",
+    "alias": "reddit-devvit",
+    "initials": "RD",
+    "hideHero": true,
+    "headline": "Open-source contributor — moderation tools",
+    "timeline": "Mar 2026 - Jun 2026",
+    "searchDescription": "Built an approved Devvit moderation platform used by 11 groups.",
+    "longDescription": "I built tools on Reddit’s Devvit platform that let moderators claim queue items, share case notes, and reach consensus on decisions. The application uses React, TypeScript, Hono, and Redis."
+  },
+  {
     "title": "Marriott International",
     "alias": "marriott",
     "imageAlias": "marriott",
@@ -97,7 +170,7 @@
     "timeline": "Jun 2025 - Dec 2025",
     "type": "product",
     "searchDescription": "Built AI translation tooling, test systems, and release workflows for the Marriott Bonvoy app used by 237M+ members.",
-    "longDescription": "At Marriott, I created an AI Translator system that reduced roughly 20 seconds per app translation by optimizing browser workflows with Azure OpenAI. I built and analyzed JUnit, regression, and automated end-to-end tests for the Marriott Bonvoy app, helping support a mobile product with 237M+ members. I also shipped Android v10.55 and iOS v10.87 using Eclipse, BrowserStack, QMetry, Harness, and Jira, and prototyped a real-time AI testing assistant that uses computer vision to detect screens, run iOS flows, and verify on-screen results.",
+    "longDescription": "At Marriott, I created an AI Translator system that reduced roughly 20 seconds per app translation across 11 languages by optimizing browser workflows with Azure OpenAI. I built and analyzed JUnit, regression, and automated end-to-end tests for the Marriott Bonvoy app, helping support a mobile product with 237M+ members. I also shipped Android v10.55 and iOS v10.87 using Eclipse, BrowserStack, QMetry, Harness, and Jira, and prototyped a real-time AI testing assistant that uses Azure AI Search and computer vision to detect screens, run iOS flows, and verify on-screen results.",
     "tech": ["Azure OpenAI", "JUnit", "BrowserStack", "QMetry", "Harness", "Jira", "Kotlin", "Swift", "Adobe Analytics", "BDD", "GitHub Copilot", "Automated Software Testing"],
     "mediaFrames": [
       {
@@ -127,7 +200,7 @@
     "timeline": "May 2024 - Nov 2024",
     "type": "ai",
     "searchDescription": "Built CV and NLP systems for architecture design generation and led AI art work for a UNESCO-partnered festival.",
-    "longDescription": "At FPT Software, I built and integrated computer vision and NLP models that generated architecture designs from client requirements. I also led 5 interns to secure AI-generated art for a construction team, and that work was used in a UNESCO-partnered art festival. The role sharpened both my technical execution and my ability to coordinate creative AI work under real delivery pressure.",
+    "longDescription": "At FPT Software, I built and integrated computer vision and NLP models that generated architecture designs from client requirements. I also led 5 interns to fine-tune DCGAN, neural style transfer, and image inpainting models for a construction team, and that work was used in a UNESCO-partnered art festival. The role sharpened both my technical execution and my ability to coordinate creative AI work under real delivery pressure.",
     "tech": ["Python", "Computer Vision", "NLP", "Generative AI", "Leadership"],
     "mediaFrames": [
       {
@@ -174,7 +247,7 @@
     "timeline": "Sep 2022 - May 2025",
     "type": "growth",
     "searchDescription": "Built a TikTok ETL and analytics pipeline that processed 100K+ engagement signals across 10 countries and drove a 5% lift.",
-    "longDescription": "As Chief Operating Officer and Data Analyst at Lovealot.Together, I built a TikTok ETL and analytics pipeline in Python and SQL that processed more than 100K engagement signals across 10 countries. That system improved content decision-making, helped drive a 5% engagement lift through automation, and supported partnerships with Vietnam’s #1 pay TV provider.",
+    "longDescription": "As Chief Operating Officer and Data Analyst at Lovealot.Together, I built a TikTok ETL and analytics pipeline in Python and SQL that processed more than 100K engagement signals across 10 countries. That system improved content decision-making, helped drive a 5% engagement lift through automation, and supported partnerships with Vietnam’s #1 pay TV provider. The channel reached 400,000 followers and more than 22 million TikTok likes.",
     "tech": ["Python", "SQL", "ETL", "Analytics", "Growth", "TikTok"],
     "mediaFrames": [
       {
@@ -193,9 +266,9 @@
     "headline": "Inspiring the next gen of talents as a Teaching Assistant",
     "timeline": "Aug 2024 - Present",
     "type": "teaching",
-    "searchDescription": "Supported CMDA 3654 and 1634 with Dr. Chris North, Dr. John Wenskovitch, and Dr. Eric Ufferman.",
-    "longDescription": "Teaching Assistant for CMDA 3654 and CMDA 1634 at Virginia Tech. I support course delivery alongside Dr. Chris North, Dr. John Wenskovitch, and Dr. Eric Ufferman, helping students engage with quantitative, computational, and data-focused coursework in a more hands-on way.",
-    "tech": ["Teaching", "CMDA 3654", "CMDA 1634", "Data Science", "Student Support"],
+    "searchDescription": "Teaching assistant for CMDA 3654, CS 3654, and CMDA 1634. I also mentored CMDA 1634 students for two semesters.",
+    "longDescription": "I supported data analytics, visualization, and computational modeling courses alongside Dr. Chris North, Dr. John Wenskovitch, Dr. Eric Ufferman, and Dr. Hoda Eldardiry. As a CMDA 1634 peer mentor, I helped students work through quantitative models and introductory programming across two semesters.",
+    "tech": ["Teaching", "CMDA 3654", "CS 3654", "CMDA 1634", "Data Science", "Student Support"],
     "mediaFrames": [
       {
         "type": "image",
@@ -235,7 +308,7 @@
     "timeline": "Jan 2024 - Present",
     "type": "systems",
     "searchDescription": "Synchronized 20 sensors for real-time object tracking of the Cadillac Lyriq using Python, SQL, and ROS 2.",
-    "longDescription": "On the Hybrid Electric Vehicle Team, I work on data systems that support real-time object tracking for the Cadillac Lyriq. I synchronized 20 sensors using Python, SQL, and ROS 2, helping a multidisciplinary engineering team operate with production-like hardware and reliability constraints.",
+    "longDescription": "On the Hybrid Electric Vehicle Team, I work on data systems that support real-time object tracking for the Cadillac Lyriq. I synchronized 20 sensors using Python, SQL, and ROS 2, helping a multidisciplinary engineering team operate with production-like hardware and reliability constraints. Our team placed second nationally in Vehicle Integration Control in the Advanced Vehicle Technology Competition.",
     "mediaFrames": [
       {
         "type": "image",
