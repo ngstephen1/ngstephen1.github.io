@@ -154,7 +154,14 @@
     "headline": "NLP Research Engineer — multilingual voice assistants",
     "timeline": "Jun 2026 - Sep 2026",
     "searchDescription": "Reached 95.3% macro-F1 on customer intent classification using more than 16,000 interactions.",
-    "longDescription": "As an NLP research engineer at MoMo, I trained and evaluated intent classifiers for a multilingual fintech voice assistant. In a separate evaluation, I built a framework that used language models to score response quality and safety across more than 220,000 customer conversations."
+    "longDescription": "As an NLP research engineer at MoMo, I trained and evaluated intent classifiers for a multilingual fintech voice assistant. In a separate evaluation, I built a framework that used language models to score response quality and safety across more than 220,000 customer conversations.",
+    "mediaFrames": [
+      {
+        "type": "image",
+        "src": "/search-img/momo-aws.jpg",
+        "alt": "Two people posing in front of an AWS sign, one wearing a MoMo shirt."
+      }
+    ]
   },
   {
     "title": "Chuchube",
