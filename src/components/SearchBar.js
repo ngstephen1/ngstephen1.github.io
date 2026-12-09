@@ -158,11 +158,7 @@ export default function SearchBar({ query }) {
               <p className="text-sm leading-6 text-white/85 md:text-[1.02rem] md:leading-7">
                 I&apos;m looking for{" "}
                 <span className="text-accent-text">
-                  Summer 2026 Internship
-                </span>{" "}
-                &{" "}
-                <span className="text-accent-text">
-                  New Grad Roles in 2027
+                  new grad roles in 2027
                 </span>
                 . Top choices are{" "}
                 <span className="text-white">
