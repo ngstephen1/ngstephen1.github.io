@@ -162,9 +162,12 @@ export default function SearchBar({ query }) {
                 </span>
                 . Top choices are{" "}
                 <span className="text-white">
-                  AI Engineer, Software Engineer, Data Scientist/Engineer, Business Analyst
+                  AI Engineer, Software Engineer, and Data Scientist/Engineer
                 </span>
                 .
+              </p>
+              <p className="mt-2 text-sm leading-6 text-white/85 md:text-[1.02rem] md:leading-7">
+                I also research how AI can listen and make music with people in real time.
               </p>
             </div>
           </div>
