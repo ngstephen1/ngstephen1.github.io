@@ -71,9 +71,24 @@
     "alias": "confidence",
     "imageAlias": "tedx-cert",
     "headline": "Speaking about AI at TEDx",
-    "timeline": "Jun 2023 and 2026",
-    "searchDescription": "I spoke at TEDx in Amsterdam in 2023 and at the University of Greenwich in 2026.",
-    "longDescription": "On June 20, 2023, I gave “A Wary but Positive Look at AI” at Amsterdam Highschool. It was one of the first times I felt comfortable translating big technical ideas into something human and memorable. In 2026, I spoke about AI again at TEDx at the University of Greenwich."
+    "timeline": "Jun 2023 and summer 2026",
+    "searchDescription": "I spoke about AI in Amsterdam in 2023 and gave “The Coming Wave of AI and Human Spirit” at TEDxGreenwich University HCM in 2026.",
+    "longDescription": "On June 20, 2023, I gave “A Wary but Positive Look at AI” at Amsterdam Highschool. It was one of the first times I felt comfortable translating big technical ideas into something human and memorable. In summer 2026, I gave my second talk, “The Coming Wave of AI and Human Spirit,” at TEDxGreenwich University HCM.",
+    "descriptionFirst": true,
+    "mediaFrames": [
+      {
+        "type": "embed",
+        "src": "https://www.youtube.com/embed/k6PSbablY-o?start=1",
+        "alt": "The Coming Wave of AI and Human Spirit at TEDxGreenwich University HCM"
+      }
+    ],
+    "links": [
+      {
+        "name": "Watch the 2026 Greenwich talk on YouTube",
+        "url": "video-outline.svg",
+        "link": "https://www.youtube.com/watch?v=k6PSbablY-o&t=1s"
+      }
+    ]
   },
   {
     "title": "Growth",
