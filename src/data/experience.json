@@ -126,22 +126,22 @@
     "studies": [
       {
         "title": "WikiContext",
-        "byline": "Third author · Manuscript in preparation",
+        "byline": "Coauthor · Manuscript in preparation · Planned submission to ACL 2027",
         "description": "We study how a search agent can recover earlier evidence from raw traces, compact indexes, and source-linked wiki pages. I contributed to a four-benchmark study of evidence recovery, failures during search, and inference cost."
       },
       {
         "title": "Machine Evolution",
-        "byline": "Third author · Research in progress · Working title",
+        "byline": "Coauthor · Research in progress · Working title · Planned submission to ICML 2027",
         "description": "We study agents that teach themselves to use unfamiliar tools by designing progressively harder tasks from code and documentation. I am developing evaluations that distinguish the quality of the tasks an agent proposes from what it learns by solving them."
       },
       {
         "title": "Creative Math Reasoning",
-        "byline": "Second author · Manuscript in preparation",
+        "byline": "Coauthor · Manuscript in preparation · Planned submission to NeurIPS 2027",
         "description": "We evaluate mathematical correctness, novelty, and proof elegance. I curated 173 problem–solution records from Vietnamese mathematics magazines and annotated 137 solutions, tracing claims to their sources and documenting gaps in proofs."
       },
       {
         "title": "RealMusa / MusicJudgeBench",
-        "byline": "First author · Research in progress",
+        "byline": "First author · Research in progress · Planned submission to ISMIR 2027",
         "description": "I study how to evaluate a music collaborator that listens and responds to a musician in real time. I audited 4,027 CMI-Pref and 2,515 MusicPrefs records for conflicting judgments and repeated items, and examined listening times and missing audio in Music Arena."
       }
     ]
