@@ -231,6 +231,8 @@ body:has(.studio-home) > div:last-of-type {
 }
 
 .studio-keybed {
+  --key-gold: #ffdd94;
+  --key-strike: rgb(255 195 94 / 46%);
   position: absolute;
   inset: 0;
   width: 100%;
@@ -245,11 +247,15 @@ body:has(.studio-home) > div:last-of-type {
 .studio-keybed polygon {
   pointer-events: all;
   fill: transparent;
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1.5px;
+  stroke-linejoin: round;
   cursor: pointer;
 }
 @media (hover: hover) and (pointer: fine) {
-  .studio-keybed polygon:hover:not(.sounding):not(.answering) {
-    fill: rgb(255 248 238 / 16%);
+  .studio-keybed polygon:hover:not(:active):not(.sounding):not(.answering) {
+    fill: rgb(255 221 156 / 18%);
+    stroke: #f3ce90;
   }
 }
 .keybed-focus-light {
@@ -260,8 +266,12 @@ body:has(.studio-home) > div:last-of-type {
   visibility: visible;
 }
 .studio-keybed polygon.sounding {
-  fill: url(#pressed-key-surface);
-  filter: brightness(0.8);
+  fill: var(--key-strike);
+  stroke: var(--key-gold);
+}
+.studio-keybed polygon:active {
+  fill: var(--key-strike);
+  stroke: var(--key-gold);
 }
 .desk-target,
 .desk-dial {

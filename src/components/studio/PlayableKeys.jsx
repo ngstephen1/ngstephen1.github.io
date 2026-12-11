@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { fitPitch } from "./duetMusic";
 
 // Divisions between white keys in the 1672 × 941 desk photo, from left to right.
@@ -55,7 +56,16 @@ for (let i = 0; i < divisions.length - 1; i++) {
     });
   }
 }
-const keyMap = "awsedftgyhujkolp";
+const typingKeys = "AWSEDFTGYHUJKOLP";
+const keyboardNotes = new Map(
+  Array.from(typingKeys, (letter, i) => [`Key${letter}`, 60 + i]),
+);
+const noteNames = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
+function keyLabel(note) {
+  const name = noteNames[note % 12] + (Math.floor(note / 12) - 1);
+  const letter = typingKeys[note - 60];
+  return letter ? `${name} · ${letter} key` : name;
+}
 const allKeys = [...keys, ...sharps];
 const keyClasses = {
   player: "sounding",
@@ -64,6 +74,46 @@ const keyClasses = {
 };
 
 export default function PlayableKeys({ duet, notes, settle, octave }) {
+  const bed = useRef(null);
+  const activePointers = useRef(new Set());
+  useLayoutEffect(() => {
+    const el = bed.current;
+    el.pianoReady = true;
+    const output = el.takePianoOutput?.();
+    if (output) {
+      duet.getSession(output);
+      duet.performed = true;
+    }
+  }, [duet]);
+
+  useEffect(() => {
+    function keyDown(event) {
+      const note = keyboardNotes.get(event.code);
+      if (
+        note == null || event.defaultPrevented || event.isComposing ||
+        event.metaKey || event.ctrlKey || event.altKey || event.shiftKey
+      ) return;
+      const background =
+        event.target === document.body || event.target === document.documentElement;
+      if (event.target !== bed.current && !background) return;
+      if (document.querySelector('dialog[open], [role="dialog"], [aria-expanded="true"]')) return;
+      event.preventDefault();
+      if (event.repeat) return;
+      bed.current.focus({ preventScroll: true });
+      settle();
+      duet.keyDown(event.code, note, octave);
+    }
+    function keyUp(event) {
+      if (keyboardNotes.has(event.code)) duet.finishKeyGesture(event.code);
+    }
+    window.addEventListener("keydown", keyDown);
+    window.addEventListener("keyup", keyUp);
+    return () => {
+      window.removeEventListener("keydown", keyDown);
+      window.removeEventListener("keyup", keyUp);
+    };
+  }, [duet, octave, settle]);
+
   const pressed = new Map();
   for (const n of notes) {
     if (n.part === "keys")
@@ -78,41 +128,58 @@ export default function PlayableKeys({ duet, notes, settle, octave }) {
     duet.keyDown(id, note, octave);
   }
   function noteAt(target) {
-    const n = target?.getAttribute("data-note");
+    const n = target?.closest?.("[data-note]")?.dataset.note;
     return n == null ? null : Number(n);
+  }
+  function cancelPointer(e) {
+    activePointers.current.delete(e.pointerId);
+    duet.keyUp(e.pointerId);
   }
   return (
     <svg
+      ref={bed}
       className="studio-keybed"
       viewBox="0 0 1672 941"
       tabIndex={0}
       role="group"
-      aria-label="Playable piano. Tap or slide across the MIDI keys, or hold A W S E D F T G Y H U J K O L P to play notes and chords."
+      aria-label="Playable piano. Click or tap a key, slide to play several, or use A W S E D F T G Y H U J K O L P on your keyboard."
       onBlur={() => duet.releaseTypingKeys()}
-      onKeyDown={(e) => {
-        const i = keyMap.indexOf(e.key.toLowerCase());
-        if (i < 0 || e.ctrlKey || e.metaKey || e.altKey) return;
-        e.preventDefault();
-        if (!e.repeat) play(e.code, 60 + i);
-      }}
-      onKeyUp={(e) => duet.finishKeyGesture(e.code)}
       onPointerDown={(e) => {
         const note = noteAt(e.target);
         if (note == null || e.button !== 0) return;
         e.preventDefault();
         e.currentTarget.focus({ preventScroll: true });
-        e.currentTarget.setPointerCapture(e.pointerId);
+        activePointers.current.add(e.pointerId);
         play(e.pointerId, note);
+        e.target.closest("[data-note]").setPointerCapture(e.pointerId);
       }}
       onPointerMove={(e) => {
-        if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        if (activePointers.current.has(e.pointerId)) {
           const hit = document.elementFromPoint(e.clientX, e.clientY);
           play(e.pointerId, noteAt(hit));
         }
       }}
-      onPointerUp={(e) => duet.finishKeyGesture(e.pointerId)}
-      onLostPointerCapture={(e) => duet.keyUp(e.pointerId)}
-      onPointerCancel={(e) => duet.keyUp(e.pointerId)}
+      onPointerUp={(e) => {
+        if (activePointers.current.delete(e.pointerId)) {
+          e.currentTarget.lastPianoRelease = e.timeStamp;
+        }
+        duet.finishKeyGesture(e.pointerId);
+      }}
+      onClick={(e) => {
+        const note = noteAt(e.target);
+        if (note == null) return;
+        // WebKit can give the compatibility click a different pointer ID.
+        const up = e.currentTarget.lastPianoRelease;
+        delete e.currentTarget.lastPianoRelease;
+        if (up != null && Math.abs(e.timeStamp - up) < 500) return;
+        // Click-only activation also covers a press that spanned hydration.
+        const tap = Symbol();
+        e.currentTarget.focus({ preventScroll: true });
+        play(tap, note);
+        duet.finishKeyGesture(tap);
+      }}
+      onLostPointerCapture={cancelPointer}
+      onPointerCancel={cancelPointer}
     >
       <defs>
         <pattern
@@ -136,7 +203,9 @@ export default function PlayableKeys({ duet, notes, settle, octave }) {
           points={points}
           data-note={note}
           className={pressed.get(note) ?? ""}
-        />
+        >
+          <title>{keyLabel(note)}</title>
+        </polygon>
       ))}
     </svg>
   );

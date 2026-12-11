@@ -51,6 +51,8 @@ export default function Mailer({ isExpand, setIsExpand, setIsOpen }) {
 
   return (
     <div
+      role="dialog"
+      aria-label="New message"
       className={`overflow-hidden rounded-2xl border border-white/10 bg-[#f8f7fc] font-ropaSans shadow-[0_28px_80px_rgba(0,0,0,0.35)] ${
         isMinimize
           ? "md:w-[26rem]"

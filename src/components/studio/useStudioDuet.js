@@ -19,6 +19,7 @@ class StudioDuet {
     this.getSession = getSession;
     this.grid = grid;
     this.enabled = true;
+    this.performed = false;
     this.notes = new Map();
     this.held = new Map();
     this.phrase = [];
@@ -72,6 +73,7 @@ class StudioDuet {
   }
 
   activate(whenRunning) {
+    this.performed = true;
     this.stopIntro();
     try {
       const { ctx } = this.getAudio();
@@ -197,14 +199,21 @@ class StudioDuet {
     // attack even when the audio clock was frozen for the whole press.
     const { ctx } = this.audio;
     if (ctx.state !== "running") this.activate();
-    this.keyUp(id, Math.max(ctx.currentTime, held.event.at + 0.06));
+    this.keyUp(id, true);
   }
-  keyUp(id, end) {
+  keyUp(id, ringOut = false) {
     const held = this.held.get(id);
     if (!held) return;
-    held.event.end = end ?? this.audio.ctx.currentTime;
+    held.event.end = this.audio.ctx.currentTime;
     this.held.delete(id);
-    this.release(held.voice, held.event.end);
+    if (ringOut) {
+      // A quick click still has a discernible pitch. The key stays lit until
+      // the audio source ends, including when down and up share one paint.
+      const releaseAt = Math.max(held.event.end, held.event.at + 0.16);
+      this.notes.get(held.voice)?.release(releaseAt);
+    } else {
+      this.release(held.voice);
+    }
     this.publish();
     this.waitForSpace();
   }
@@ -334,7 +343,7 @@ export default function useStudioDuet(mix) {
     const startIfVisible = () => {
       if (!awaitingIntro || document.hidden) return;
       awaitingIntro = false;
-      duet.startIntro();
+      if (!duet.performed) duet.startIntro();
     };
     const silence = () => {
       // A background tab can return to its first downbeat if it never sounded.

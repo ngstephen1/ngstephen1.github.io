@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { monitorOutput } from "./monitorOutput";
+import { initialStudioVolume } from "./pianoStartup";
 
 export const tracks = ["Drums", "Bass", "Keys", "Guitar"];
 const initialChannels = () => tracks.map(() => true);
@@ -19,8 +20,8 @@ export default function useStudioMix() {
   const [status, setStatus] = useState("paused");
   const [channels, setChannels] = useState(initialChannels);
   const [audibleChannels, setAudibleChannels] = useState(initialChannels);
-  const [volume, setVolumeState] = useState(0.52);
-  const settings = useRef({ volume: 0.52, channels: initialChannels() });
+  const [volume, setVolumeState] = useState(initialStudioVolume);
+  const settings = useRef({ volume: initialStudioVolume, channels: initialChannels() });
   const [monitors, setMonitors] = useState([true, true]);
   const [levels, setLevels] = useState([1, 1, 1, 1, 0.5, 0.5, 0.5]);
   const consoleState = useRef({ monitors, levels });
@@ -98,11 +99,12 @@ export default function useStudioMix() {
     };
   }, [stop]);
 
-  const getSession = useCallback(() => {
+  const getSession = useCallback((firstClickOutput) => {
     if (engine.current) return engine.current;
     const Audio = window.AudioContext || window.webkitAudioContext;
-    const ctx = new Audio();
-    const master = ctx.createGain();
+    const ctx = firstClickOutput?.ctx ?? new Audio({ latencyHint: "interactive" });
+    const master = firstClickOutput?.master ?? ctx.createGain();
+    if (firstClickOutput) master.disconnect(ctx.destination);
     master.gain.value = settings.current.volume;
     const analyser = ctx.createAnalyser();
     analyser.fftSize = 256;

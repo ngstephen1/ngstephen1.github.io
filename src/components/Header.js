@@ -123,7 +123,10 @@ export default function Header({ setShowMailer }) {
           Gmail
         </div>
 
-        <div
+        <button
+          type="button"
+          aria-label="Portfolio links"
+          aria-expanded={showMenu && linkMenu}
           onClick={() => {
             setLinkMenu(!linkMenu);
             profileMenu ? setShowMenu(true) : setShowMenu(!showMenu);
@@ -139,9 +142,12 @@ export default function Header({ setShowMailer }) {
             className="h-6 w-6 cursor-pointer bg-cover bg-no-repeat"
             style={{ backgroundImage: "url(icons/menu.svg)" }}
           />
-        </div>
+        </button>
 
-        <div
+        <button
+          type="button"
+          aria-label="Profile menu"
+          aria-expanded={showMenu && profileMenu}
           style={{ backgroundImage: "url(head-shot.png)" }}
           onClick={() => {
             setProfileMenu(!profileMenu);

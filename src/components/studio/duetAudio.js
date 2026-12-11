@@ -1,4 +1,5 @@
 import { limit } from "./duetMusic";
+import { createPianoOscillator } from "./pianoStartup";
 
 // A pluck excites a short delay line. Loss on each round trip makes bright
 // harmonics die out first, leaving a ringing fundamental after the pick attack.
@@ -43,10 +44,7 @@ export class DuetAudio {
   constructor(ctx, input) {
     this.ctx = ctx;
     this.strings = new Map();
-    this.keys = ctx.createPeriodicWave(
-      new Float32Array(7),
-      new Float32Array([0, 1, 0.32, 0.18, 0.09, 0.04, 0.015]),
-    );
+    this.piano = createPianoOscillator(ctx);
     this.output = ctx.createDynamicsCompressor();
     this.output.connect(input);
     const body = ctx.createBiquadFilter();
@@ -73,11 +71,12 @@ export class DuetAudio {
       source = ctx.createBufferSource();
       source.buffer = buffer;
       source.playbackRate.value = rate;
-    } else {
+    } else if (bass) {
       source = ctx.createOscillator();
-      if (bass) source.type = "triangle";
-      else source.setPeriodicWave(this.keys);
+      source.type = "triangle";
       source.frequency.value = 440 * 2 ** ((pitch - 69) / 12);
+    } else {
+      source = this.piano(pitch);
     }
     const gain = ctx.createGain();
     const peak = (bass ? 0.16 : role === "reply" ? 0.22 : 0.33) * strength;
