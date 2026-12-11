@@ -2,26 +2,56 @@
 
 import { fitPitch } from "./duetMusic";
 
-// Key edges follow the perspective of the photographed controller.
+// Divisions between white keys in the 1672 × 941 desk photo, from left to right.
+// At a black key, trace its back and tip (left/right), then the white seam below it.
+const divisions = [
+  { back: 499, front: 462 },
+  { black: [523, 546, 503, 527], seam: 516, front: 507 },
+  { black: [569, 592, 553, 577], seam: 559, front: 551 },
+  { back: 618, front: 595 },
+  { black: [641, 662, 630, 652], seam: 643, front: 639 },
+  { black: [682, 704, 675, 697], seam: 685, front: 682 },
+  { black: [724, 746, 720, 743], seam: 727, front: 725 },
+  { back: 770, front: 769 },
+  { black: [794, 816, 796, 820], seam: 811, front: 813 },
+  { black: [839, 861, 846, 869], seam: 852, front: 856 },
+  { back: 883, front: 900 },
+  { black: [905, 927, 917, 940], seam: 935, front: 942 },
+  { black: [947, 970, 962, 985], seam: 977, front: 986 },
+  { black: [989, 1013, 1008, 1032], seam: 1018, front: 1029 },
+  { back: 1035, front: 1073 },
+  { black: [1061, 1088, 1087, 1110], seam: 1102, front: 1116 },
+  { black: [1105, 1131, 1134, 1157], seam: 1143, front: 1159 },
+  { back: 1148, front: 1201 },
+  { black: [1169, 1198, 1204, 1226], seam: 1223, front: 1243 },
+  { black: [1211, 1242, 1250, 1272], seam: 1265, front: 1286 },
+  { back: 1265, front: 1329 },
+];
+
+function whiteEdge({ back, black, seam, front }, side) {
+  const edge = black
+    ? [`${black[side]},778`, `${black[side + 2]},814`, `${seam},814`]
+    : [`${back},778`];
+  return [...edge, `${front},836`, `${front},860`];
+}
+
 const naturals = [0, 2, 4, 5, 7, 9, 11];
 const keys = [];
 const sharps = [];
-for (let i = 0; i < 20; i++) {
+for (let i = 0; i < divisions.length - 1; i++) {
   const note = 48 + 12 * Math.floor(i / 7) + naturals[i % 7];
-  const front = 460 + i * 43.5;
-  const back = 496 + i * 38.7;
+  const left = whiteEdge(divisions[i], 1);
+  const right = whiteEdge(divisions[i + 1], 0);
   keys.push({
     note,
-    points: `${back},782 ${back + 38.7},782 ${front + 43.5},839 ${front + 43.5},863 ${front},863 ${front},839`,
+    points: [...left, ...right.reverse()].join(" "),
   });
-  if (i < 19 && ![2, 6].includes(i % 7)) {
-    const tip = [
-      514, 564, 640, 686, 733, 808, 858, 931, 974, 1019, 1098, 1145, 1214, 1260,
-    ][sharps.length];
-    const root = back + 38.7;
+  const black = divisions[i + 1].black;
+  if (black) {
+    const [backLeft, backRight, tipLeft, tipRight] = black;
     sharps.push({
       note: note + 1,
-      points: `${root - 11},778 ${root + 8},778 ${tip + 10},814 ${tip - 10},814`,
+      points: `${backLeft},778 ${backRight},778 ${tipRight},814 ${tipLeft},814`,
     });
   }
 }
@@ -57,7 +87,7 @@ export default function PlayableKeys({ duet, notes, settle, octave }) {
       viewBox="0 0 1672 941"
       tabIndex={0}
       role="group"
-      aria-label="Playable piano. Hold keys A W S E D F T G Y H U J K O L P to play notes and chords."
+      aria-label="Playable piano. Tap or slide across the MIDI keys, or hold A W S E D F T G Y H U J K O L P to play notes and chords."
       onBlur={() => duet.releaseKeys()}
       onKeyDown={(e) => {
         const i = keyMap.indexOf(e.key.toLowerCase());
@@ -65,10 +95,10 @@ export default function PlayableKeys({ duet, notes, settle, octave }) {
         e.preventDefault();
         if (!e.repeat) play(e.code, 60 + i);
       }}
-      onKeyUp={(e) => duet.keyUp(e.code)}
+      onKeyUp={(e) => duet.finishKeyGesture(e.code)}
       onPointerDown={(e) => {
         const note = noteAt(e.target);
-        if (note == null) return;
+        if (note == null || e.button !== 0) return;
         e.preventDefault();
         e.currentTarget.focus({ preventScroll: true });
         e.currentTarget.setPointerCapture(e.pointerId);
@@ -80,7 +110,7 @@ export default function PlayableKeys({ duet, notes, settle, octave }) {
           play(e.pointerId, noteAt(hit));
         }
       }}
-      onPointerUp={(e) => duet.keyUp(e.pointerId)}
+      onPointerUp={(e) => duet.finishKeyGesture(e.pointerId)}
       onLostPointerCapture={(e) => duet.keyUp(e.pointerId)}
       onPointerCancel={(e) => duet.keyUp(e.pointerId)}
     >

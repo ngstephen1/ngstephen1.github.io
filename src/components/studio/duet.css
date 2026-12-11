@@ -671,9 +671,6 @@
   box-shadow: 0 0 6px #edbd78;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .studio-keybed polygon.intro-key {
-    transform: translateY(2px);
-  }
   .desk-guitar i[data-role="intro"] {
     animation: picked-intro-string 0.4s ease-out;
   }

@@ -238,12 +238,18 @@ body:has(.studio-home) > div:last-of-type {
   z-index: 2;
   pointer-events: none;
   outline: none;
+  touch-action: none;
+  user-select: none;
 }
 .studio-keybed polygon {
   pointer-events: all;
   fill: transparent;
-  touch-action: none;
   cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) {
+  .studio-keybed polygon:hover:not(.sounding):not(.answering) {
+    fill: rgb(255 248 238 / 16%);
+  }
 }
 .keybed-focus-light {
   visibility: hidden;

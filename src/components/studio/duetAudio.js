@@ -111,16 +111,16 @@ export class DuetAudio {
         0.05,
       );
     }
-    return () => {
-      const now = ctx.currentTime;
-      if (gain.gain.cancelAndHoldAtTime) gain.gain.cancelAndHoldAtTime(now);
+    return (releaseAt = ctx.currentTime) => {
+      if (gain.gain.cancelAndHoldAtTime)
+        gain.gain.cancelAndHoldAtTime(releaseAt);
       else {
         const value = limit(gain.gain.value, 0, peak);
-        gain.gain.cancelScheduledValues(now);
-        gain.gain.setValueAtTime(at > now ? 0 : value, now);
+        gain.gain.cancelScheduledValues(releaseAt);
+        gain.gain.setValueAtTime(at > releaseAt ? 0 : value, releaseAt);
       }
-      gain.gain.setTargetAtTime(0, now, 0.014);
-      source.stop(Math.min(now + 0.09, stopAt));
+      gain.gain.setTargetAtTime(0, releaseAt, 0.014);
+      source.stop(Math.min(releaseAt + 0.09, stopAt));
     };
   }
   dispose() {

@@ -118,12 +118,12 @@ class StudioDuet {
     return id;
   }
 
-  release(id) {
+  release(id, at) {
     const entry = this.notes.get(id);
     if (!entry) return;
     clearTimeout(entry.light);
     this.notes.delete(id);
-    entry.release();
+    entry.release(at);
   }
 
   cancelRole(role) {
@@ -181,12 +181,21 @@ class StudioDuet {
     this.held.set(id, { voice, event });
     this.accompany();
   }
-  keyUp(id) {
+  finishKeyGesture(id) {
     const held = this.held.get(id);
     if (!held) return;
-    held.event.end = this.audio.ctx.currentTime;
+    // Some touch browsers unlock audio on lift. Give the first tap an audible
+    // attack even when the audio clock was frozen for the whole press.
+    const { ctx } = this.audio;
+    if (ctx.state !== "running") this.activate();
+    this.keyUp(id, Math.max(ctx.currentTime, held.event.at + 0.06));
+  }
+  keyUp(id, end) {
+    const held = this.held.get(id);
+    if (!held) return;
+    held.event.end = end ?? this.audio.ctx.currentTime;
     this.held.delete(id);
-    this.release(held.voice);
+    this.release(held.voice, held.event.end);
     this.publish();
     this.waitForSpace();
   }
@@ -227,6 +236,7 @@ class StudioDuet {
         const last = this.phrase.at(-1);
         if (
           !last ||
+          this.audio.ctx.state !== "running" ||
           (!this.held.size && this.audio.ctx.currentTime - last.at > beat)
         )
           return;
