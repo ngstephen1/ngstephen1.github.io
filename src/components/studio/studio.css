@@ -58,7 +58,12 @@ body:has(.studio-home) > div:last-of-type {
   transition: opacity .45s ease-out;
 }
 .studio-sunset-window {
-  mask-image: linear-gradient(to left, transparent, black 2%), linear-gradient(to top, transparent, black 2%);
+  mask-image:
+    url("/studio/window-aperture.svg"),
+    linear-gradient(to left, transparent, black 2%),
+    linear-gradient(to top, transparent, black 2%);
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
   mask-composite: intersect;
 }
 .studio-sunset-window[data-playing] ~ .studio-window-leaves,
@@ -88,9 +93,9 @@ body:has(.studio-home) > div:last-of-type {
 }
 .studio-window-track {
   position: absolute;
-  left: 13.4%;
+  left: 13.52871%; /* Inner face of the center post, x = 226.2 on the studio plate. */
   top: 0;
-  width: 9.05%;
+  width: 8.95933%;
   height: 32%;
   overflow: hidden;
   container-type: inline-size;
