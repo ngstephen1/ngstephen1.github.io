@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Speakers from "./Speakers";
 import { tracks } from "./useStudioMix";
 
 function place(x, y, w, h) {
@@ -76,25 +77,15 @@ export default function DeskControls({ mix, setOctave, octave }) {
   }
   const playback =
     mix.status === "playing"
-      ? "Pause Kintsugi Hearts Dream"
+      ? "Pause " + mix.song
       : mix.status === "loading"
         ? "Cancel loading"
-        : "Play Kintsugi Hearts Dream";
+        : "Play " + mix.song;
   return (
     <>
       {dim && <div className="desk-lamp-shade" />}
       {target("Desk lamp", 1466, 202, 169, 168, () => setDim((v) => !v), !dim)}
-      {[245, 1226].map((x, i) =>
-        target(
-          (i ? "Right" : "Left") + " monitor output",
-          x,
-          304,
-          196,
-          251,
-          () => mix.toggleMonitor(i),
-          mix.monitors[i],
-        ),
-      )}
+      <Speakers mix={mix} playback={playback} />
       {target(
         playback,
         1330,

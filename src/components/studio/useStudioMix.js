@@ -7,10 +7,15 @@ import { monitorOutput } from "./monitorOutput";
 export const tracks = ["Drums", "Bass", "Keys", "Guitar"];
 const initialChannels = () => tracks.map(() => true);
 // All four excerpts start on the same downbeat and share this tempo.
-const tempo = 70.8;
+const songs = [
+  { title: "Kintsugi Hearts Dream", directory: "/studio", tempo: 70.8 },
+  { title: "After Hours", directory: "/studio/after-hours", tempo: 84 },
+];
 
 export default function useStudioMix() {
   const engine = useRef(null);
+  const selection = useRef(0);
+  const [songIndex, setSongIndex] = useState(0);
   const [status, setStatus] = useState("paused");
   const [channels, setChannels] = useState(initialChannels);
   const [audibleChannels, setAudibleChannels] = useState(initialChannels);
@@ -93,132 +98,151 @@ export default function useStudioMix() {
     };
   }, [stop]);
 
-  const togglePlayback = useCallback(async () => {
-    let session = engine.current;
-    let revision;
-    try {
-      if (!session) {
-        const Audio = window.AudioContext || window.webkitAudioContext;
-        const ctx = new Audio();
-        const master = ctx.createGain();
-        master.gain.value = 0;
-        const analyser = ctx.createAnalyser();
-        analyser.fftSize = 256;
-        master.connect(analyser);
-        const outputs = monitorOutput(
-          ctx,
-          analyser,
-          consoleState.current.monitors,
-        );
-        const eq = ["lowshelf", "peaking", "highshelf"].map((type, i) => {
-          const filter = ctx.createBiquadFilter();
-          filter.type = type;
-          filter.frequency.value = [180, 1300, 4500][i];
-          filter.gain.value = (consoleState.current.levels[i + 4] - 0.5) * 20;
-          return filter;
-        });
-        eq[0].connect(eq[1]);
-        eq[1].connect(eq[2]);
-        eq[2].connect(master);
-        const faders = tracks.map((_, i) => {
-          const g = ctx.createGain();
-          g.gain.value = consoleState.current.levels[i];
-          g.connect(eq[0]);
-          return g;
-        });
-        const gains = tracks.map((_, i) => {
-          const gain = ctx.createGain();
-          gain.connect(faders[i]);
-          return gain;
-        });
-        session = {
-          ctx,
-          master,
-          gains,
-          sources: [],
-          buffers: null,
-          pending: null,
-          analyser,
-          eq,
-          faders,
-          outputs,
-          spectrum: new Uint8Array(analyser.frequencyBinCount),
-          lightTimers: [],
-          offset: 0,
-          revision: 0,
-          abort: new AbortController(),
-          starting: false,
-        };
-        engine.current = session;
+  const play = useCallback(
+    async (skip = 0) => {
+      if (skip) {
+        selection.current =
+          (selection.current + skip + songs.length) % songs.length;
+        setSongIndex(selection.current);
       }
-      revision = ++session.revision;
-      if (session.sources.length || session.starting) {
-        session.starting = false;
-        stop(session);
+      const song = songs[selection.current];
+      let session = engine.current;
+      let revision;
+      try {
+        if (!session) {
+          const Audio = window.AudioContext || window.webkitAudioContext;
+          const ctx = new Audio();
+          const master = ctx.createGain();
+          master.gain.value = 0;
+          const analyser = ctx.createAnalyser();
+          analyser.fftSize = 256;
+          master.connect(analyser);
+          const outputs = monitorOutput(
+            ctx,
+            analyser,
+            consoleState.current.monitors,
+          );
+          const eq = ["lowshelf", "peaking", "highshelf"].map((type, i) => {
+            const filter = ctx.createBiquadFilter();
+            filter.type = type;
+            filter.frequency.value = [180, 1300, 4500][i];
+            filter.gain.value = (consoleState.current.levels[i + 4] - 0.5) * 20;
+            return filter;
+          });
+          eq[0].connect(eq[1]);
+          eq[1].connect(eq[2]);
+          eq[2].connect(master);
+          const faders = tracks.map((_, i) => {
+            const g = ctx.createGain();
+            g.gain.value = consoleState.current.levels[i];
+            g.connect(eq[0]);
+            return g;
+          });
+          const gains = tracks.map((_, i) => {
+            const gain = ctx.createGain();
+            gain.connect(faders[i]);
+            return gain;
+          });
+          session = {
+            ctx,
+            master,
+            gains,
+            sources: [],
+            cache: new Map(),
+            analyser,
+            eq,
+            faders,
+            outputs,
+            spectrum: new Uint8Array(analyser.frequencyBinCount),
+            lightTimers: [],
+            offset: 0,
+            revision: 0,
+            abort: new AbortController(),
+            starting: false,
+          };
+          engine.current = session;
+        }
+        revision = ++session.revision;
+        if (skip) {
+          stop(session);
+          session.offset = 0;
+        } else if (session.sources.length || session.starting) {
+          session.starting = false;
+          stop(session);
+          setAudibleChannels(settings.current.channels.slice());
+          setStatus("paused");
+          return;
+        }
+        session.starting = true;
+        setStatus("loading");
+        await session.ctx.resume();
+        if (!active.current || session.revision !== revision) return;
+        if (!session.cache.has(song)) {
+          session.cache.set(
+            song,
+            Promise.all(
+              tracks.map(async (name) => {
+                const response = await fetch(
+                  `${song.directory}/${name.toLowerCase()}.mp3`,
+                  {
+                    signal: session.abort.signal,
+                  },
+                );
+                if (!response.ok) throw new Error("Unable to load the mix");
+                return session.ctx.decodeAudioData(
+                  await response.arrayBuffer(),
+                );
+              }),
+            ).catch((error) => {
+              session.cache.delete(song);
+              throw error;
+            }),
+          );
+        }
+        if (!active.current || session.revision !== revision) return;
+        const buffers = await session.cache.get(song);
+        if (!active.current || session.revision !== revision) return;
         setAudibleChannels(settings.current.channels.slice());
-        setStatus("paused");
-        return;
-      }
-      session.starting = true;
-      setStatus("loading");
-      await session.ctx.resume();
-      if (!session.buffers) {
-        session.pending ??= Promise.all(
-          tracks.map(async (name) => {
-            const response = await fetch(`/studio/${name.toLowerCase()}.mp3`, {
-              signal: session.abort.signal,
-            });
-            if (!response.ok) throw new Error("Unable to load the mix");
-            return session.ctx.decodeAudioData(await response.arrayBuffer());
-          }),
+        session.duration = Math.min(
+          ...buffers.map((buffer) => buffer.duration),
         );
-        try {
-          session.buffers = await session.pending;
-        } catch (error) {
-          session.pending = null;
-          throw error;
+        session.started = session.ctx.currentTime + 0.025;
+        session.sources = buffers.map((buffer, index) => {
+          const source = session.ctx.createBufferSource();
+          source.buffer = buffer;
+          source.loop = true;
+          source.loopEnd = session.duration;
+          source.connect(session.gains[index]);
+          const gain = session.gains[index].gain;
+          gain.cancelScheduledValues(0);
+          gain.setValueAtTime(
+            Number(settings.current.channels[index]),
+            session.started,
+          );
+          source.start(session.started, session.offset);
+          return source;
+        });
+        session.master.gain.cancelScheduledValues(0);
+        session.master.gain.setValueAtTime(0, session.started);
+        session.master.gain.linearRampToValueAtTime(
+          settings.current.volume,
+          session.started + 0.09,
+        );
+        session.starting = false;
+        setStatus("playing");
+      } catch {
+        if (
+          active.current &&
+          engine.current === session &&
+          session?.revision === revision
+        ) {
+          if (session) session.starting = false;
+          setStatus("error");
         }
       }
-      if (!active.current || session.revision !== revision) return;
-      setAudibleChannels(settings.current.channels.slice());
-      session.duration = Math.min(
-        ...session.buffers.map((buffer) => buffer.duration),
-      );
-      session.started = session.ctx.currentTime + 0.025;
-      session.sources = session.buffers.map((buffer, index) => {
-        const source = session.ctx.createBufferSource();
-        source.buffer = buffer;
-        source.loop = true;
-        source.loopEnd = session.duration;
-        source.connect(session.gains[index]);
-        const gain = session.gains[index].gain;
-        gain.cancelScheduledValues(0);
-        gain.setValueAtTime(
-          Number(settings.current.channels[index]),
-          session.started,
-        );
-        source.start(session.started, session.offset);
-        return source;
-      });
-      session.master.gain.cancelScheduledValues(0);
-      session.master.gain.setValueAtTime(0, session.started);
-      session.master.gain.linearRampToValueAtTime(
-        settings.current.volume,
-        session.started + 0.09,
-      );
-      session.starting = false;
-      setStatus("playing");
-    } catch {
-      if (
-        active.current &&
-        engine.current === session &&
-        session?.revision === revision
-      ) {
-        if (session) session.starting = false;
-        setStatus("error");
-      }
-    }
-  }, [stop]);
+    },
+    [stop],
+  );
 
   const toggleChannel = useCallback((index) => {
     const next = settings.current.channels.slice();
@@ -231,7 +255,7 @@ export default function useStudioMix() {
       return;
     }
     const now = session.ctx.currentTime;
-    const beat = 60 / tempo;
+    const beat = 60 / songs[selection.current].tempo;
     const elapsed = Math.max(0, now - session.started + session.offset);
     const when = now + ((beat - (elapsed % beat)) % beat);
     const gain = session.gains[index].gain;
@@ -281,6 +305,8 @@ export default function useStudioMix() {
     volume,
     setVolume,
     toggleChannel,
-    togglePlayback,
+    song: songs[songIndex].title,
+    skipSong: play,
+    togglePlayback: () => play(),
   };
 }

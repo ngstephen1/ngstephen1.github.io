@@ -190,7 +190,8 @@ function SpeakerCone({ x, y, radius, texture, playing, bassEnergy }) {
   useFrame(() => {
     if (!cone.current) return;
     // Vary the surround and dust cap relief with the actual bass in the mix.
-    cone.current.scale.z = 1 + (playing ? bassEnergy() * 0.45 : 0);
+    const energy = playing ? bassEnergy() : 0;
+    cone.current.scale.set(1 + energy * 0.012, 1 + energy * 0.012, 1 + energy * 0.45);
     if (playing) invalidate();
   });
   const geometry = useMemo(() => {
@@ -211,7 +212,7 @@ function SpeakerCone({ x, y, radius, texture, playing, bassEnergy }) {
         const angle = (i / 64) * Math.PI * 2;
         const px = x + radius * scale * Math.cos(angle),
           py = y + radius * scale * Math.sin(angle);
-        positions.push(...xy(px, py), depth);
+        positions.push(px - x, y - py, depth);
         uv.push(px / W, 1 - py / H);
         if (row && i) {
           const a = row * 65 + i,
@@ -231,7 +232,7 @@ function SpeakerCone({ x, y, radius, texture, playing, bassEnergy }) {
   }, [x, y, radius]);
   useEffect(() => () => geometry.dispose(), [geometry]);
   return (
-    <mesh ref={cone} position-z={124} geometry={geometry}>
+    <mesh ref={cone} position={[...xy(x, y), 124]} geometry={geometry}>
       <meshBasicMaterial
         map={texture}
         side={THREE.DoubleSide}

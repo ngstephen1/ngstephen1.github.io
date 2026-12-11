@@ -1,0 +1,109 @@
+"use client";
+
+import { useRef } from "react";
+
+export default function Speakers({ mix, playback }) {
+  const remote = useRef(null);
+  const playing = mix.status === "playing";
+  const glyph = playing ? "Ⅱ" : mix.status === "loading" ? "…" : "▶";
+  return (
+    <>
+      {[0, 1].map((i) => (
+        <div
+          key={i}
+          className={"monitor-face monitor-" + (i ? "right" : "left")}
+          data-powered={playing && mix.monitors[i]}
+        >
+          <i className="monitor-trim" aria-hidden="true" />
+          <button
+            className="monitor-hit"
+            aria-label={i ? "Open speaker controls" : playback + " on speakers"}
+            title={i ? "Speaker controls" : playback}
+            onClick={i ? () => remote.current.showModal() : mix.togglePlayback}
+          />
+          <div className="monitor-panel">
+            <i aria-hidden="true" />
+            {i ? (
+              <>
+                <button
+                  aria-label="Previous song"
+                  title="Previous song"
+                  onClick={() => mix.skipSong(-1)}
+                >
+                  ◂◂
+                </button>
+                <button
+                  aria-label="Next song"
+                  title="Next song"
+                  onClick={() => mix.skipSong(1)}
+                >
+                  ▸▸
+                </button>
+              </>
+            ) : (
+              <button
+                aria-label={playback + " on left cabinet"}
+                title={playback}
+                onClick={mix.togglePlayback}
+              >
+                {glyph}
+              </button>
+            )}
+          </div>
+        </div>
+      ))}
+      <dialog
+        ref={remote}
+        className="speaker-remote"
+        aria-label="Speaker controls"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) remote.current.close();
+        }}
+      >
+        <div className="speaker-deck">
+          <button
+            className="speaker-close"
+            aria-label="Close speaker controls"
+            onClick={() => remote.current.close()}
+          >
+            ×
+          </button>
+          <small>Studio monitors</small>
+          <h2 aria-live="polite">{mix.song}</h2>
+          <div className="speaker-transport">
+            <button aria-label="Previous song" onClick={() => mix.skipSong(-1)}>
+              ◂◂
+            </button>
+            <button aria-label={playback} onClick={mix.togglePlayback}>
+              {glyph}
+            </button>
+            <button aria-label="Next song" onClick={() => mix.skipSong(1)}>
+              ▸▸
+            </button>
+          </div>
+          <label>
+            Volume{" "}
+            <input
+              type="range"
+              min="0"
+              max="100"
+              value={Math.round(mix.volume * 100)}
+              onChange={(e) => mix.setVolume(Number(e.target.value) / 100)}
+            />
+          </label>
+          <div className="speaker-outputs">
+            {["Left", "Right"].map((side, i) => (
+              <button
+                key={side}
+                aria-pressed={mix.monitors[i]}
+                onClick={() => mix.toggleMonitor(i)}
+              >
+                {side} · {mix.monitors[i] ? "on" : "muted"}
+              </button>
+            ))}
+          </div>
+        </div>
+      </dialog>
+    </>
+  );
+}
