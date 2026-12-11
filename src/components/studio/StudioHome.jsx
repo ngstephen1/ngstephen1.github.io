@@ -96,7 +96,7 @@ export default function StudioHome() {
           </motion.div>
         </div>
         <div className="studio-scene-caption" aria-hidden="true">
-          <i /> Stephen’s studio
+          Stephen’s <span>studio</span>
         </div>
       </div>
       {mix.status === "error" && (
