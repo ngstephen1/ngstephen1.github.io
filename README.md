@@ -18,7 +18,17 @@ I enjoy building systems that connect research, product, and real-world use.
 
 ## Tech stack
 
-<img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.17.0/icons/javascript/javascript-original.svg" alt="JavaScript" width="36" height="36"> <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.17.0/icons/react/react-original.svg" alt="React" width="36" height="36"> <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.17.0/icons/nextjs/nextjs-original.svg" alt="Next.js" width="36" height="36"> <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.17.0/icons/tailwindcss/tailwindcss-original.svg" alt="Tailwind CSS" width="36" height="36"> <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.17.0/icons/framermotion/framermotion-original.svg" alt="Motion" width="36" height="36"> <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.17.0/icons/threejs/threejs-original.svg" alt="Three.js" width="36" height="36"> <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.17.0/icons/postcss/postcss-original.svg" alt="PostCSS" width="36" height="36"> <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.17.0/icons/githubactions/githubactions-original.svg" alt="GitHub Actions" width="36" height="36"> <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.17.0/icons/vercel/vercel-original.svg" alt="Vercel" width="36" height="36">
+<p>
+  <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&amp;logo=javascript&amp;logoColor=20242B" alt="JavaScript" height="32">
+  <img src="https://img.shields.io/badge/React-183A4B?style=flat-square&amp;logo=react&amp;logoColor=61DAFB" alt="React" height="32">
+  <img src="https://img.shields.io/badge/Next.js-374357?style=flat-square&amp;logo=nextdotjs&amp;logoColor=FFFFFF" alt="Next.js" height="32">
+  <img src="https://img.shields.io/badge/Tailwind%20CSS-15536B?style=flat-square&amp;logo=tailwindcss&amp;logoColor=92ECFF" alt="Tailwind CSS" height="32">
+  <img src="https://img.shields.io/badge/Motion-514073?style=flat-square&amp;logo=framer&amp;logoColor=F5E6FF" alt="Motion" height="32">
+  <img src="https://img.shields.io/badge/Three.js-374357?style=flat-square&amp;logo=threedotjs&amp;logoColor=FFFFFF" alt="Three.js" height="32">
+  <img src="https://img.shields.io/badge/PostCSS-933720?style=flat-square&amp;logo=postcss&amp;logoColor=FFFFFF" alt="PostCSS" height="32">
+  <img src="https://img.shields.io/badge/GitHub%20Actions-204D85?style=flat-square&amp;logo=githubactions&amp;logoColor=FFFFFF" alt="GitHub Actions" height="32">
+  <img src="https://img.shields.io/badge/Vercel-374357?style=flat-square&amp;logo=vercel&amp;logoColor=FFFFFF" alt="Vercel" height="32">
+</p>
 
 The portfolio uses JavaScript, React, and Next.js. Tailwind CSS and PostCSS style the pages. Motion animates the interface, React Three Fiber renders the Three.js studio, and the Web Audio API powers the playable instruments and mixer.
 
