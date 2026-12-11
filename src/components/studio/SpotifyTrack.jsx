@@ -60,8 +60,5 @@ export default function SpotifyTrack({ id, controller, pending, clock, onStatus 
       player?.destroy();
     };
   }, [id, controller, pending, clock, onStatus]);
-  return <div>
-    <div ref={container} />
-    <a className="underline" href={`https://open.spotify.com/track/${id}`} target="_blank" rel="noreferrer">Listen on Spotify ↗</a>
-  </div>;
+  return <div ref={container} />;
 }
