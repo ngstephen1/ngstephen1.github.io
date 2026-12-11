@@ -4,11 +4,14 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { motion, useAnimationControls, useReducedMotion } from "motion/react";
 import { Component, useCallback, useEffect, useState } from "react";
+import GuitarView, { DeskGuitar, DuetSwitch } from "./GuitarView";
+import useStudioDuet from "./useStudioDuet";
 import DeskControls from "./DeskControls";
 import PlayableKeys from "./PlayableKeys";
 import StudioSearch from "./StudioSearch";
 import useStudioMix from "./useStudioMix";
 import "./studio.css";
+import "./duet.css";
 
 const StudioScene = dynamic(() => import("./StudioScene"), { ssr: false });
 
@@ -24,6 +27,8 @@ class SceneFallback extends Component {
 
 export default function StudioHome() {
   const mix = useStudioMix();
+  const [duet, duetState] = useStudioDuet(mix);
+  const [holdingGuitar, setHoldingGuitar] = useState(false);
   const reduced = useReducedMotion();
   const camera = useAnimationControls();
   const [ready, setReady] = useState(false);
@@ -79,26 +84,66 @@ export default function StudioHome() {
             <div className="studio-photo" aria-hidden="true" />
             {canRender && (
               <SceneFallback>
-                <StudioScene mix={mix} reduced={reduced} onReady={onReady} />
+                <StudioScene
+                  mix={mix}
+                  performing={duetState.notes.length > 0}
+                  reduced={reduced}
+                  onReady={onReady}
+                />
               </SceneFallback>
             )}
-            <DeskControls mix={mix} octave={octave} setOctave={setOctave} />
+            <DeskControls
+              mix={mix}
+              octave={octave}
+              setOctave={setOctave}
+              performanceNote={duetState.notes.at(-1)}
+            />
             <PlayableKeys
               octave={octave}
-              monitors={mix.monitors}
-              volume={mix.volume}
+              duet={duet}
+              notes={duetState.notes}
               settle={settle}
             />
-            <Link href="/notebook" className="studio-miniature" aria-label="Explore the architectural miniature" title="Architecture notebook">
-              <img src="/studio/architecture-miniature.png" width="240" height="240" alt="" />
+            <DeskGuitar
+              notes={duetState.notes}
+              onPickup={() => {
+                settle();
+                setHoldingGuitar(true);
+              }}
+            />
+            <Link
+              href="/notebook"
+              className="studio-miniature"
+              aria-label="Explore the architectural miniature"
+              title="Architecture notebook"
+            >
+              <img
+                src="/studio/architecture-miniature.png"
+                width="240"
+                height="240"
+                alt=""
+              />
             </Link>
             <StudioSearch settle={settle} />
           </motion.div>
         </div>
+        <DuetSwitch enabled={duetState.enabled} onClick={() => duet.toggle()} />
         <div className="studio-scene-caption" aria-hidden="true">
           Stephen’s <span>studio</span>
         </div>
       </div>
+      {holdingGuitar && (
+        <GuitarView
+          duet={duet}
+          state={duetState}
+          onClose={() => setHoldingGuitar(false)}
+        />
+      )}
+      {duetState.error && !holdingGuitar && (
+        <p className="studio-error" role="alert">
+          {duetState.error}
+        </p>
+      )}
       {mix.status === "error" && (
         <p className="studio-error" role="alert">
           Playback failed. Tap the headphones to retry.

@@ -1,0 +1,307 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { limit, noteName, stringNames, tuning } from "./duetMusic";
+import GuitarSoundboard from "./GuitarSoundboard";
+
+const opens = tuning.map(() => 0);
+const octaves = Array.from({ length: 12 }, (_, i) => i);
+const black = new Set([1, 3, 6, 8, 10]);
+
+export function DuetSwitch({ enabled, onClick }) {
+  return (
+    <button
+      type="button"
+      className="duet-switch"
+      aria-label="Studio duet"
+      aria-pressed={enabled}
+      title="Play a phrase, then pause for the other instrument to answer. Switch off to play solo."
+      onClick={onClick}
+    >
+      <i aria-hidden="true" /> Duet {enabled ? "on" : "off"}
+    </button>
+  );
+}
+
+export function DeskGuitar({ notes, onPickup }) {
+  return (
+    <button
+      type="button"
+      className="desk-guitar"
+      aria-label="Pick up the acoustic guitar"
+      aria-haspopup="dialog"
+      onClick={onPickup}
+    >
+      {tuning.map((_, i) => {
+        const note = notes.find((n) => n.part === "guitar" && n.string === i);
+        return (
+          <i
+            key={i}
+            aria-hidden="true"
+            data-role={note?.role}
+            style={{ "--string": i }}
+          />
+        );
+      })}
+      <span>
+        Pick up guitar <b aria-hidden="true">↗</b>
+      </span>
+    </button>
+  );
+}
+
+function Frets({ frets, notes, onFret }) {
+  const [bank, setBank] = useState(() =>
+    Math.min(2, Math.floor((Math.max(1, ...frets) - 1) / 4)),
+  );
+  const [cursor, setCursor] = useState([0, 0]);
+  const board = useRef(null);
+  const numbers = [0, ...Array.from({ length: 4 }, (_, i) => 4 * bank + i + 1)];
+  function navigate(event, row, col) {
+    const moves = {
+      ArrowLeft: [0, -1],
+      ArrowRight: [0, 1],
+      ArrowUp: [-1, 0],
+      ArrowDown: [1, 0],
+    };
+    if (!moves[event.key]) return;
+    event.preventDefault();
+    const [dr, dc] = moves[event.key];
+    board.current
+      .querySelector(
+        `[data-row="${limit(row + dr, 0, 5)}"][data-col="${limit(col + dc, 0, 4)}"]`,
+      )
+      .focus();
+  }
+  return (
+    <div className="guitar-fret-section">
+      <div className="guitar-fret-heading">
+        <h3>Fretboard</h3>
+        <div className="guitar-bank">
+          <button
+            type="button"
+            disabled={!bank}
+            onClick={() => setBank(bank - 1)}
+            aria-label="Lower frets"
+          >
+            ‹
+          </button>
+          <span>
+            Frets {numbers[1]}–{numbers[4]}
+          </span>
+          <button
+            type="button"
+            disabled={bank === 2}
+            onClick={() => setBank(bank + 1)}
+            aria-label="Higher frets"
+          >
+            ›
+          </button>
+        </div>
+      </div>
+      <div
+        className="fretboard"
+        ref={board}
+        role="group"
+        aria-label="Fretboard. Arrow keys move. Enter sets and plays a note."
+      >
+        <div className="fret-legend" aria-hidden="true">
+          <span />
+          {numbers.map((f) => (
+            <span key={f}>{f || "Open"}</span>
+          ))}
+        </div>
+        {tuning.map((pitch, row) => (
+          <div
+            key={pitch}
+            className="fret-string"
+            data-ringing={notes.some(
+              (n) => n.part === "guitar" && n.string === row,
+            )}
+          >
+            <span className="string-label" aria-hidden="true">
+              {noteName(pitch).slice(0, -1)}
+              <sub>{Math.floor(pitch / 12) - 1}</sub>
+            </span>
+            {numbers.map((f, col) => (
+              <button
+                key={col}
+                type="button"
+                className="fret"
+                data-row={row}
+                data-col={col}
+                aria-label={`${stringNames[row]}, ${f ? "fret " + f : "open"}, ${noteName(pitch + f)}`}
+                aria-pressed={frets[row] === f}
+                tabIndex={cursor[0] === row && cursor[1] === col ? 0 : -1}
+                onFocus={() => setCursor([row, col])}
+                onKeyDown={(e) => navigate(e, row, col)}
+                onClick={() => onFret(row, f)}
+              >
+                <i aria-hidden="true" />
+              </button>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ReplyKeys({ notes, enabled }) {
+  const replies = notes.filter((n) => n.role === "reply" && n.part === "keys");
+  const pitch = replies.at(-1)?.pitch;
+  return (
+    <div className="guitar-part-monitor">
+      <div className="guitar-reply-section">
+        <span>
+          {pitch == null
+            ? enabled
+              ? "Pause for keys"
+              : "Desk keys"
+            : `Keys answer · ${noteName(pitch)}`}
+        </span>
+        <div className="reply-keys" aria-hidden="true">
+          {octaves.map((n) => (
+            <i
+              key={n}
+              className={black.has(n) ? "sharp" : ""}
+              data-lit={replies.some((note) => note.pitch % 12 === n)}
+            />
+          ))}
+        </div>
+      </div>
+      <span
+        className="bass-meter"
+        data-lit={notes.some((n) => n.part === "bass")}
+      >
+        <i /> {enabled ? "Bass" : "Solo"}
+      </span>
+    </div>
+  );
+}
+
+export default function GuitarView({ duet, state, onClose }) {
+  const dialog = useRef(null);
+  const [pickup] = useState(() => ({
+    chord: duet.suggestion(),
+    previous: duet.lastChord,
+  }));
+  const suggested =
+    state.chord === pickup.previous ? pickup.chord : state.chord;
+  const [frets, setFrets] = useState(() => [...suggested.shape]);
+  const [mode, setMode] = useState("suggested");
+  useEffect(() => {
+    const element = dialog.current;
+    element.showModal();
+    element.querySelector(".guitar-soundboard").focus({ preventScroll: true });
+    return () => element.close();
+  }, []);
+  function returnToDesk() {
+    dialog.current.close();
+    onClose();
+  }
+  function switchShape(next) {
+    setMode(next);
+    setFrets(next === "open" ? [...opens] : [...suggested.shape]);
+  }
+  function setFret(string, fret) {
+    setMode("custom");
+    setFrets((current) => current.map((old, i) => (i === string ? fret : old)));
+    duet.pluck(string, tuning[string] + fret);
+  }
+  function shortcuts(event) {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (/^[1-6]$/.test(event.key)) {
+      event.preventDefault();
+      if (!event.repeat) {
+        const string = Number(event.key) - 1;
+        duet.pluck(string, tuning[string] + frets[string]);
+      }
+    } else if (
+      event.code === "Space" &&
+      !event.target.closest("button,select")
+    ) {
+      event.preventDefault();
+      duet.damp();
+    }
+  }
+  return (
+    <dialog
+      ref={dialog}
+      className="guitar-dialog"
+      aria-labelledby="guitar-title"
+      onCancel={(e) => {
+        e.preventDefault();
+        returnToDesk();
+      }}
+      onKeyDown={shortcuts}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) returnToDesk();
+      }}
+    >
+      <div className="guitar-deck">
+        <header className="guitar-header">
+          <div>
+            <button
+              type="button"
+              className="guitar-return"
+              onClick={returnToDesk}
+            >
+              ← Back to desk
+            </button>
+            <h2 id="guitar-title">
+              Acoustic <em>guitar</em>
+            </h2>
+          </div>
+          <DuetSwitch enabled={state.enabled} onClick={() => duet.toggle()} />
+        </header>
+        <div className="guitar-workbench">
+          <div className="guitar-instrument">
+            <GuitarSoundboard duet={duet} notes={state.notes} frets={frets} />
+            <div className="guitar-picking-tools">
+              <p>
+                <kbd>1</kbd>–<kbd>6</kbd> pick <span>·</span> <kbd>Space</kbd>{" "}
+                damps
+              </p>
+              <button type="button" onClick={() => duet.damp()}>
+                Palm mute
+              </button>
+            </div>
+          </div>
+          <div className="guitar-fingering">
+            <div
+              className="guitar-shapes"
+              role="group"
+              aria-label="Guitar fingering"
+            >
+              <button
+                type="button"
+                aria-pressed={
+                  mode === "suggested" &&
+                  frets.every((f, i) => f === suggested.shape[i])
+                }
+                title="Chord suggested by your last phrase"
+                onClick={() => switchShape("suggested")}
+              >
+                {suggested.name}
+              </button>
+              <button
+                type="button"
+                aria-pressed={mode === "open"}
+                onClick={() => switchShape("open")}
+              >
+                Open strings
+              </button>
+            </div>
+            <Frets frets={frets} notes={state.notes} onFret={setFret} />
+            <p className="guitar-fret-tip">
+              Tap a fret to hold it, then strum.
+            </p>
+            <ReplyKeys notes={state.notes} enabled={state.enabled} />
+          </div>
+        </div>
+        {state.error && <p role="alert">{state.error}</p>}
+      </div>
+    </dialog>
+  );
+}

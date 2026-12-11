@@ -58,7 +58,12 @@ function Dial({ label, x, y, size, value, change }) {
   );
 }
 
-export default function DeskControls({ mix, setOctave, octave }) {
+export default function DeskControls({
+  mix,
+  setOctave,
+  octave,
+  performanceNote,
+}) {
   const [dim, setDim] = useState(false);
   function target(label, x, y, w, h, act, on, id) {
     return (
@@ -85,7 +90,7 @@ export default function DeskControls({ mix, setOctave, octave }) {
     <>
       {dim && <div className="desk-lamp-shade" />}
       {target("Desk lamp", 1466, 202, 169, 168, () => setDim((v) => !v), !dim)}
-      <Speakers mix={mix} playback={playback} />
+      <Speakers mix={mix} playback={playback} note={performanceNote} />
       {target(
         playback,
         1330,

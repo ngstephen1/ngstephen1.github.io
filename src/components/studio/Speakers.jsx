@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 
-export default function Speakers({ mix, playback }) {
+export default function Speakers({ mix, playback, note }) {
   const remote = useRef(null);
   const playing = mix.status === "playing";
   const glyph = playing ? "Ⅱ" : mix.status === "loading" ? "…" : "▶";
@@ -12,9 +12,17 @@ export default function Speakers({ mix, playback }) {
         <div
           key={i}
           className={"monitor-face monitor-" + (i ? "right" : "left")}
-          data-powered={playing && mix.monitors[i]}
+          data-powered={Boolean(playing || note) && mix.monitors[i]}
         >
           <i className="monitor-trim" aria-hidden="true" />
+          {note && mix.monitors[i] && (
+            <i
+              key={note.id}
+              className="monitor-reflection"
+              data-role={note.role}
+              aria-hidden="true"
+            />
+          )}
           <button
             className="monitor-hit"
             aria-label={i ? "Open speaker controls" : playback + " on speakers"}

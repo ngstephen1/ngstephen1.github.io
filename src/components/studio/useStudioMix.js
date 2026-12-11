@@ -98,6 +98,70 @@ export default function useStudioMix() {
     };
   }, [stop]);
 
+  const getSession = useCallback(() => {
+    if (engine.current) return engine.current;
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    const ctx = new Audio();
+    const master = ctx.createGain();
+    master.gain.value = settings.current.volume;
+    const analyser = ctx.createAnalyser();
+    analyser.fftSize = 256;
+    master.connect(analyser);
+    const outputs = monitorOutput(ctx, analyser, consoleState.current.monitors);
+    const eq = ["lowshelf", "peaking", "highshelf"].map((type, i) => {
+      const filter = ctx.createBiquadFilter();
+      filter.type = type;
+      filter.frequency.value = [180, 1300, 4500][i];
+      filter.gain.value = (consoleState.current.levels[i + 4] - 0.5) * 20;
+      return filter;
+    });
+    eq[0].connect(eq[1]);
+    eq[1].connect(eq[2]);
+    eq[2].connect(master);
+    const backing = ctx.createGain();
+    backing.connect(eq[0]);
+    const faders = tracks.map((_, i) => {
+      const g = ctx.createGain();
+      g.gain.value = consoleState.current.levels[i];
+      g.connect(backing);
+      return g;
+    });
+    const gains = tracks.map((_, i) => {
+      const gain = ctx.createGain();
+      gain.connect(faders[i]);
+      return gain;
+    });
+    const session = {
+      ctx,
+      master,
+      backing,
+      gains,
+      sources: [],
+      cache: new Map(),
+      analyser,
+      eq,
+      faders,
+      outputs,
+      spectrum: new Uint8Array(analyser.frequencyBinCount),
+      lightTimers: [],
+      offset: 0,
+      revision: 0,
+      abort: new AbortController(),
+      starting: false,
+    };
+    engine.current = session;
+    return session;
+  }, []);
+
+  const grid = useCallback(() => {
+    const session = engine.current;
+    if (!session?.sources.length) return null;
+    return {
+      beat: 60 / songs[selection.current].tempo,
+      origin: session.started - session.offset,
+    };
+  }, []);
+
   const play = useCallback(
     async (skip = 0) => {
       if (skip) {
@@ -109,59 +173,7 @@ export default function useStudioMix() {
       let session = engine.current;
       let revision;
       try {
-        if (!session) {
-          const Audio = window.AudioContext || window.webkitAudioContext;
-          const ctx = new Audio();
-          const master = ctx.createGain();
-          master.gain.value = 0;
-          const analyser = ctx.createAnalyser();
-          analyser.fftSize = 256;
-          master.connect(analyser);
-          const outputs = monitorOutput(
-            ctx,
-            analyser,
-            consoleState.current.monitors,
-          );
-          const eq = ["lowshelf", "peaking", "highshelf"].map((type, i) => {
-            const filter = ctx.createBiquadFilter();
-            filter.type = type;
-            filter.frequency.value = [180, 1300, 4500][i];
-            filter.gain.value = (consoleState.current.levels[i + 4] - 0.5) * 20;
-            return filter;
-          });
-          eq[0].connect(eq[1]);
-          eq[1].connect(eq[2]);
-          eq[2].connect(master);
-          const faders = tracks.map((_, i) => {
-            const g = ctx.createGain();
-            g.gain.value = consoleState.current.levels[i];
-            g.connect(eq[0]);
-            return g;
-          });
-          const gains = tracks.map((_, i) => {
-            const gain = ctx.createGain();
-            gain.connect(faders[i]);
-            return gain;
-          });
-          session = {
-            ctx,
-            master,
-            gains,
-            sources: [],
-            cache: new Map(),
-            analyser,
-            eq,
-            faders,
-            outputs,
-            spectrum: new Uint8Array(analyser.frequencyBinCount),
-            lightTimers: [],
-            offset: 0,
-            revision: 0,
-            abort: new AbortController(),
-            starting: false,
-          };
-          engine.current = session;
-        }
+        session = getSession();
         revision = ++session.revision;
         if (skip) {
           stop(session);
@@ -222,26 +234,23 @@ export default function useStudioMix() {
           source.start(session.started, session.offset);
           return source;
         });
-        session.master.gain.cancelScheduledValues(0);
-        session.master.gain.setValueAtTime(0, session.started);
-        session.master.gain.linearRampToValueAtTime(
-          settings.current.volume,
-          session.started + 0.09,
-        );
+        session.backing.gain.cancelScheduledValues(0);
+        session.backing.gain.setValueAtTime(0, session.started);
+        session.backing.gain.linearRampToValueAtTime(1, session.started + 0.09);
         session.starting = false;
         setStatus("playing");
       } catch {
         if (
           active.current &&
           engine.current === session &&
-          session?.revision === revision
+          (!session || session.revision === revision)
         ) {
           if (session) session.starting = false;
           setStatus("error");
         }
       }
     },
-    [stop],
+    [stop, getSession],
   );
 
   const toggleChannel = useCallback((index) => {
@@ -288,7 +297,7 @@ export default function useStudioMix() {
 
   const bassEnergy = useCallback(() => {
     const session = engine.current;
-    if (!session?.sources.length) return 0;
+    if (!session) return 0;
     session.analyser.getByteFrequencyData(session.spectrum);
     return (session.spectrum[0] + session.spectrum[1]) / 510;
   }, []);
@@ -298,6 +307,8 @@ export default function useStudioMix() {
     channels,
     audibleChannels,
     bassEnergy,
+    getSession,
+    grid,
     monitors,
     toggleMonitor,
     levels,

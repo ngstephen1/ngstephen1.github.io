@@ -1,0 +1,291 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { DuetAudio } from "./duetAudio";
+import {
+  answerPhrase,
+  guitarString,
+  hearChord,
+  initialChord,
+  limit,
+  pulse,
+} from "./duetMusic";
+
+// The visitor and the two studio parts share the backing track's audio clock.
+// Only visitor notes enter the phrase history, so the room never answers itself.
+class StudioDuet {
+  constructor(getSession, grid) {
+    this.getSession = getSession;
+    this.grid = grid;
+    this.enabled = true;
+    this.notes = new Map();
+    this.held = new Map();
+    this.phrase = [];
+    this.lastChord = initialChord;
+    this.serial = 0;
+    this.lastBass = -Infinity;
+  }
+
+  snapshot() {
+    return {
+      enabled: this.enabled,
+      chord: this.lastChord,
+      error: this.error,
+      notes: [...this.notes.values()]
+        .filter((n) => n.visible)
+        .map((n) => n.display),
+    };
+  }
+  publish() {
+    this.changed?.(this.snapshot());
+  }
+
+  activate() {
+    try {
+      const { ctx, eq } = this.getSession();
+      if (!this.audio) this.audio = new DuetAudio(ctx, eq[0]);
+      if (ctx.state !== "running")
+        ctx.resume().catch(() => {
+          this.error = "Audio could not start. Try playing a note again.";
+          this.publish();
+        });
+      this.error = null;
+      return true;
+    } catch {
+      this.error = "This browser could not open the studio audio.";
+      this.publish();
+      return false;
+    }
+  }
+
+  voice(spec) {
+    const id = ++this.serial;
+    const delay = spec.at - this.audio.ctx.currentTime;
+    const display = {
+      id,
+      born: performance.now() + delay * 1000,
+      strength: spec.strength,
+      part: spec.part,
+      pitch: spec.pitch,
+      keyNote: spec.keyNote,
+      string: spec.string,
+      role: spec.role,
+    };
+    const entry = { display, visible: delay < 0.015 };
+    entry.release = this.audio.sound(spec, () => {
+      if (this.notes.delete(id)) {
+        clearTimeout(entry.light);
+        this.publish();
+      }
+    });
+    this.notes.set(id, entry);
+    if (!entry.visible)
+      entry.light = setTimeout(() => {
+        entry.visible = true;
+        this.publish();
+      }, delay * 1000);
+    this.publish();
+    return id;
+  }
+
+  release(id) {
+    const entry = this.notes.get(id);
+    if (!entry) return;
+    clearTimeout(entry.light);
+    this.notes.delete(id);
+    entry.release();
+  }
+
+  cancelRole(role) {
+    for (const [id, entry] of this.notes)
+      if (entry.display.role === role) this.release(id);
+  }
+
+  onGrid(time) {
+    const grid = this.grid();
+    if (!grid) return time;
+    const step = grid.beat / 4;
+    return grid.origin + Math.ceil((time - grid.origin) / step) * step;
+  }
+
+  remember(part, pitch, at, strength) {
+    clearTimeout(this.answerTimer);
+    this.cancelRole("reply");
+    const last = this.phrase.at(-1);
+    if (last && (last.part !== part || at - last.end > 1.8))
+      this.finishPhrase();
+    if (part === "guitar") {
+      // A new melodic attack articulates the previous gesture. The physical
+      // strings can still ring together, particularly during a swept chord.
+      for (const event of this.phrase) {
+        if (at - event.at >= 0.105) event.end = Math.min(event.end, at);
+      }
+    }
+    const event = {
+      part,
+      pitch,
+      at,
+      strength,
+      end: at + (part === "guitar" ? 1.8 : 0.2),
+    };
+    this.phrase.push(event);
+    if (this.phrase.length > 48) this.phrase.shift();
+    return event;
+  }
+
+  suggestion() {
+    return this.phrase.length ? hearChord(this.phrase) : this.lastChord;
+  }
+  finishPhrase() {
+    if (this.phrase.length) this.lastChord = hearChord(this.phrase);
+    this.phrase = [];
+  }
+
+  keyDown(id, note, octave) {
+    const pitch = note + 12 * octave;
+    if (this.held.get(id)?.event.pitch === pitch || !this.activate()) return;
+    this.keyUp(id);
+    const at = this.audio.ctx.currentTime;
+    const event = this.remember("keys", pitch, at, 0.82);
+    const voice = this.voice({ ...event, keyNote: note, role: "player" });
+    this.held.set(id, { voice, event });
+    this.accompany();
+  }
+  keyUp(id) {
+    const held = this.held.get(id);
+    if (!held) return;
+    held.event.end = this.audio.ctx.currentTime;
+    this.held.delete(id);
+    this.release(held.voice);
+    this.publish();
+    this.waitForSpace();
+  }
+  releaseKeys() {
+    for (const id of this.held.keys()) this.keyUp(id);
+  }
+
+  pluck(string, pitch, strength = 0.85, offset = 0) {
+    if (!this.activate()) return;
+    const at = this.audio.ctx.currentTime + offset;
+    const event = this.remember("guitar", pitch, at, strength);
+    // A new pick on one string damps that string; its neighbours keep ringing.
+    for (const [id, entry] of this.notes)
+      if (entry.display.string === string) this.release(id);
+    this.voice({ ...event, string, role: "player" });
+    this.accompany();
+    this.waitForSpace();
+  }
+  damp() {
+    if (!this.audio) return;
+    for (const [id, entry] of this.notes)
+      if (entry.display.part === "guitar") this.release(id);
+    for (const event of this.phrase)
+      if (event.part === "guitar")
+        event.end = Math.min(event.end, this.audio.ctx.currentTime);
+    this.publish();
+  }
+
+  accompany() {
+    if (!this.enabled || this.bassTimer || !this.phrase.length) return;
+    const now = this.audio.ctx.currentTime;
+    const beat = this.grid()?.beat ?? pulse(this.phrase);
+    const at = this.onGrid(Math.max(now + 0.13, this.lastBass + beat));
+    this.bassTimer = setTimeout(
+      () => {
+        this.bassTimer = null;
+        const last = this.phrase.at(-1);
+        if (
+          !last ||
+          (!this.held.size && this.audio.ctx.currentTime - last.at > beat)
+        )
+          return;
+        this.lastBass = this.audio.ctx.currentTime;
+        const { root } = this.suggestion();
+        this.voice({
+          part: "bass",
+          pitch: 36 + root,
+          at: this.lastBass + 0.005,
+          length: Math.min(0.72, beat * 0.75),
+          strength: 0.78,
+          role: "backing",
+        });
+        if (this.held.size) this.accompany();
+      },
+      (at - now) * 1000,
+    );
+  }
+
+  waitForSpace() {
+    clearTimeout(this.answerTimer);
+    if (this.held.size || !this.phrase.length) return;
+    const wait = limit(0.32 + pulse(this.phrase), 0.55, 1.55);
+    this.answerTimer = setTimeout(() => {
+      const phrase = this.phrase;
+      for (const event of phrase) {
+        if (event.part === "guitar")
+          event.end = Math.min(event.end, this.audio.ctx.currentTime);
+      }
+      this.finishPhrase();
+      this.publish();
+      clearTimeout(this.bassTimer);
+      this.bassTimer = null;
+      if (!this.enabled || !phrase.length) return;
+      const at = this.onGrid(this.audio.ctx.currentTime + 0.025);
+      for (const reply of answerPhrase(phrase, this.lastChord)) {
+        this.voice({
+          ...reply,
+          at: at + reply.offset,
+          string:
+            reply.part === "guitar" ? guitarString(reply.pitch) : undefined,
+          role: "reply",
+        });
+      }
+    }, wait * 1000);
+  }
+
+  toggle() {
+    this.enabled = !this.enabled;
+    clearTimeout(this.answerTimer);
+    clearTimeout(this.bassTimer);
+    this.bassTimer = null;
+    this.cancelRole("reply");
+    this.cancelRole("backing");
+    this.finishPhrase();
+    this.publish();
+  }
+  silence() {
+    clearTimeout(this.answerTimer);
+    clearTimeout(this.bassTimer);
+    this.bassTimer = null;
+    this.held.clear();
+    for (const id of this.notes.keys()) this.release(id);
+    this.lastBass = -Infinity;
+    this.finishPhrase();
+    this.publish();
+  }
+}
+
+export default function useStudioDuet(mix) {
+  const [duet] = useState(() => new StudioDuet(mix.getSession, mix.grid));
+  const [state, setState] = useState(() => duet.snapshot());
+  useEffect(() => {
+    duet.changed = setState;
+    const silence = () => duet.silence();
+    const hidden = () => {
+      if (document.hidden) silence();
+    };
+    window.addEventListener("blur", silence);
+    window.addEventListener("pagehide", silence);
+    document.addEventListener("visibilitychange", hidden);
+    return () => {
+      window.removeEventListener("blur", silence);
+      window.removeEventListener("pagehide", silence);
+      document.removeEventListener("visibilitychange", hidden);
+      duet.changed = null;
+      duet.silence();
+      duet.audio?.dispose();
+      duet.audio = null;
+    };
+  }, [duet]);
+  return [duet, state];
+}
