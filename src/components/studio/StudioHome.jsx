@@ -167,7 +167,8 @@ export default function StudioHome() {
         )}
         <DuetSwitch enabled={duetState.enabled} onClick={() => duet.toggle()} />
         <div className="studio-scene-caption" aria-hidden="true">
-          Stephen’s <span>studio</span>
+          <span className="studio-signature-ink">Stephen’s Studio</span>
+          <span className="studio-signature-note">♪</span>
         </div>
       </div>
       {holdingGuitar && (

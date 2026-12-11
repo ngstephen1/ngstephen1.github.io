@@ -160,18 +160,74 @@ body:has(.studio-home) > div:last-of-type {
   font-weight: 400;
   font-display: swap;
 }
+@property --signature-position {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 3%;
+}
 .studio-scene-caption {
   position: absolute;
   left: clamp(16px, 3vw, 56px);
-  top: 12px;
+  top: 8px;
+  padding-top: .45em;
   color: #fff6e9;
   font: italic 400 clamp(24px, 2.1vw, 36px)/1 "Studio Signature", Georgia, serif;
-  letter-spacing: -0.025em;
-  text-shadow: 0 1px 5px #180d16;
+  letter-spacing: -.025em;
+  white-space: nowrap;
   pointer-events: none;
+  user-select: none;
 }
-.studio-scene-caption span {
-  color: #f2c69e;
+.studio-signature-ink {
+  display: block;
+  padding-inline: .05em .12em;
+  padding-bottom: .12em;
+  color: #ffdebc;
+  background-image:
+    radial-gradient(ellipse .45em 1.4em at var(--signature-position) 55%, #fff8d9, transparent),
+    linear-gradient(100deg, #fff6e9 28%, #f5cda8 72%, #edb989);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 2px #23121a);
+}
+.studio-signature-note {
+  position: absolute;
+  top: 0;
+  left: var(--signature-position);
+  font: normal 600 .56em/1 Georgia, serif;
+  color: #ffe5ad;
+  text-shadow: 0 1px 2px #40232b, 0 0 .45em #f5bb79;
+  transform: translateX(-50%) rotate(-10deg);
+}
+.studio-signature-note::before {
+  content: "";
+  position: absolute;
+  right: 80%;
+  bottom: .1em;
+  width: .85em;
+  height: .25em;
+  border-bottom: 1px solid #edbb8080;
+  border-radius: 50%;
+  transform: rotate(-14deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .studio-scene-caption {
+    animation: signature-traverse 9s ease-in-out infinite;
+  }
+  .studio-signature-note {
+    animation: signature-lilt 9s ease-in-out infinite;
+  }
+}
+@keyframes signature-traverse {
+  0%, 8% { --signature-position: 3%; }
+  84%, 100% { --signature-position: 96%; }
+}
+@keyframes signature-lilt {
+  0%, 100% { opacity: 0; }
+  8%, 84% { opacity: 1; transform: translate(-50%, 5%) rotate(-10deg); }
+  27%, 65% { transform: translate(-50%, -23%) rotate(8deg); }
+  46% { transform: translate(-50%, 9%) rotate(-8deg); }
+  94% { opacity: 0; }
 }
 .studio-bio {
   margin: 3% auto 0;
