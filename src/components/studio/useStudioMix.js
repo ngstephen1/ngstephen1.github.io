@@ -10,7 +10,7 @@ const initialChannels = () => tracks.map(() => true);
 // Studio mixes use synchronized stems. Released recordings use their official players.
 const songs = [
   { title: "Kintsugi Hearts Dream", artist: "Stephen Nguyen", audio: "/studio/kintsugi-hearts-dream.mp3", tempo: 70.8 },
-  { title: "After Hours", directory: "/studio/after-hours", tempo: 84 },
+  { title: "After Hours", cover: "/studio/producer-desk-sunset.webp", directory: "/studio/after-hours", tempo: 84 },
   { title: "If December Never Ends", artist: "Anson Seabra", spotify: "2WcHt4exAsZfGOFo58kc4f" },
   { title: "Last Christmas", artist: "Wham!", spotify: "2yVRURlW6lq9HZOq6ON5vI" },
   { title: "All I Want for Christmas Is You", artist: "Mariah Carey", spotify: "0bYg9bo50gSsH3LtXe2SQn" },
@@ -172,7 +172,7 @@ export default function useStudioMix() {
   }, []);
 
   const play = useCallback(
-    async (skip = 0) => {
+    async (skip = 0, seekTo) => {
       if (skip) {
         selection.current =
           (selection.current + skip + songs.length) % songs.length;
@@ -199,7 +199,12 @@ export default function useStudioMix() {
       try {
         session = getSession();
         revision = ++session.revision;
-        if (skip) {
+        if (seekTo != null) {
+          const wasPlaying = session.sources.length > 0;
+          stop(session);
+          session.offset = Math.min(Math.max(0, seekTo), session.duration - 0.001);
+          if (!wasPlaying) return;
+        } else if (skip) {
           stop(session);
           session.offset = 0;
         } else if (session.sources.length || session.starting) {
@@ -326,6 +331,12 @@ export default function useStudioMix() {
     return (session.spectrum[0] + session.spectrum[1]) / 510;
   }, []);
 
+  const playbackTime = useCallback(() => {
+    const session = engine.current;
+    if (!session?.duration || session.starting) return { position: 0, duration: 0 };
+    const elapsed = session.sources.length ? Math.max(0, session.ctx.currentTime - session.started) : 0;
+    return { position: (session.offset + elapsed) % session.duration, duration: session.duration };
+  }, []);
   return {
     status,
     channels,
@@ -342,6 +353,8 @@ export default function useStudioMix() {
     toggleChannel,
     songs,
     songIndex,
+    playbackTime,
+    seek: (position) => play(0, position),
     spotifyController,
     setSpotifyStatus: setStatus,
     selectSong: (index) => play(index - selection.current),

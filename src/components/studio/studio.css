@@ -397,3 +397,12 @@ body:has(.studio-home) > div:last-of-type {
 .speaker-remote {width:min(440px,94vw);max-height:92dvh;overflow:auto;}
 .speaker-playlist {flex-direction:column;align-items:stretch !important;}
 .speaker-playlist select {width:100%;padding:.55rem;color:#fff4e7;background:#382f2c;border:1px solid #806e60;border-radius:6px;}
+
+.studio-track-card {display:flex;align-items:center;gap:12px;padding:12px;margin-bottom:12px;border-radius:12px;background:linear-gradient(115deg,#653e35,#40292b);color:#fff7ed;}
+.studio-track-cover {width:clamp(48px,13vw,64px);aspect-ratio:1;flex:none;border-radius:6px;background-size:auto 125%;background-position:8% 80%;}
+.studio-track-info {flex:1;min-width:0;}
+.studio-track-info strong,.studio-track-info small {display:block;}
+.studio-track-info small {font-size:12px;letter-spacing:normal;text-transform:none;color:#e8cfc5;}
+.studio-track-time {display:flex;align-items:center;gap:6px;font:12px system-ui;font-variant-numeric:tabular-nums;}
+.studio-track-time input {width:0;height:18px;accent-color:#fff4e8;cursor:pointer;}
+.studio-track-play {width:40px;height:40px;flex:none;border-radius:50%;background:#fff7ed;color:#392323;}
