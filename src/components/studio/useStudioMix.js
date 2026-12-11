@@ -9,13 +9,12 @@ export const tracks = ["Drums", "Bass", "Keys", "Guitar"];
 const initialChannels = () => tracks.map(() => true);
 // Studio mixes use synchronized stems. Released recordings use their official players.
 const songs = [
-  { title: "Kintsugi Hearts Dream", artist: "Stephen Nguyen", video: "RwH7jThYDWw" },
+  { title: "Kintsugi Hearts Dream", artist: "Stephen Nguyen", audio: "/studio/kintsugi-hearts-dream.mp3", tempo: 70.8 },
   { title: "After Hours", directory: "/studio/after-hours", tempo: 84 },
-  { title: "If December Never Ends", artist: "Anson Seabra", video: "3m9H7qKXxio" },
-  { title: "back to friends", artist: "sombr", video: "c8zq4kAn_O0" },
-  { title: "Last Christmas", artist: "Wham!", video: "E8gmARGvPlI" },
-  { title: "All I Want for Christmas Is You", artist: "Mariah Carey", video: "yXQViqx6GMY" },
-  { title: "Santa Tell Me", artist: "Ariana Grande", video: "nlR0MkrRklg" },
+  { title: "If December Never Ends", artist: "Anson Seabra", spotify: "2WcHt4exAsZfGOFo58kc4f" },
+  { title: "Last Christmas", artist: "Wham!", spotify: "2yVRURlW6lq9HZOq6ON5vI" },
+  { title: "All I Want for Christmas Is You", artist: "Mariah Carey", spotify: "0bYg9bo50gSsH3LtXe2SQn" },
+  { title: "Santa Tell Me", artist: "Ariana Grande", spotify: "7KDbvrIytRaZmIE8KCj0Ul" },
   { title: "Kintsugi Hearts Dream (studio stems)", directory: "/studio", tempo: 70.8 },
 ];
 
@@ -23,7 +22,7 @@ export default function useStudioMix() {
   const engine = useRef(null);
   const selection = useRef(0);
   const [songIndex, setSongIndex] = useState(0);
-  const [videoOpen, setVideoOpen] = useState(false);
+  const spotifyController = useRef(null);
   const [status, setStatus] = useState("paused");
   const [channels, setChannels] = useState(initialChannels);
   const [audibleChannels, setAudibleChannels] = useState(initialChannels);
@@ -81,6 +80,7 @@ export default function useStudioMix() {
   useEffect(() => {
     active.current = true;
     const leave = () => {
+      spotifyController.current?.pause();
       const session = engine.current;
       if (!session) return;
       session.revision++;
@@ -180,18 +180,21 @@ export default function useStudioMix() {
       }
       const song = songs[selection.current];
       let session = engine.current;
-      if (song.video) {
+      if (song.spotify) {
+        if (!skip && spotifyController.current) {
+          spotifyController.current.togglePlay();
+          return;
+        }
         if (session) {
           session.revision++;
           session.starting = false;
           stop(session);
           session.offset = 0;
         }
-        setVideoOpen(true);
-        setStatus("video");
+        setStatus("loading");
         return;
       }
-      setVideoOpen(false);
+
       let revision;
       try {
         session = getSession();
@@ -214,9 +217,9 @@ export default function useStudioMix() {
           session.cache.set(
             song,
             Promise.all(
-              tracks.map(async (name) => {
+              (song.audio ? [song.audio] : tracks.map(name => song.directory + "/" + name.toLowerCase() + ".mp3")).map(async (url) => {
                 const response = await fetch(
-                  `${song.directory}/${name.toLowerCase()}.mp3`,
+                  url,
                   {
                     signal: session.abort.signal,
                   },
@@ -245,7 +248,7 @@ export default function useStudioMix() {
           source.buffer = buffer;
           source.loop = true;
           source.loopEnd = session.duration;
-          source.connect(session.gains[index]);
+          source.connect(song.audio ? session.backing : session.gains[index]);
           const gain = session.gains[index].gain;
           gain.cancelScheduledValues(0);
           gain.setValueAtTime(
@@ -339,14 +342,11 @@ export default function useStudioMix() {
     toggleChannel,
     songs,
     songIndex,
-    video: videoOpen ? songs[songIndex].video : null,
-    closeVideo: () => {
-      setVideoOpen(false);
-      if (songs[selection.current].video) setStatus("paused");
-    },
+    spotifyController,
+    setSpotifyStatus: setStatus,
     selectSong: (index) => play(index - selection.current),
     playStems: () => {
-      if (songs[selection.current].video) {
+      if (!songs[selection.current].directory) {
         const stems = songs.findIndex((song) => song.directory === "/studio");
         play(stems - selection.current);
       } else if (status === "paused") play();

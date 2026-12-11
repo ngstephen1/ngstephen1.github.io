@@ -1,0 +1,51 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+
+let api;
+function loadPlayer() {
+  if (!api) api = new Promise((resolve, reject) => {
+    window.onSpotifyIframeApiReady = resolve;
+    const script = document.createElement("script");
+    script.src = "https://open.spotify.com/embed/iframe-api/v1";
+    script.onerror = () => {
+      script.remove();
+      api = null;
+      reject(new Error("Spotify unavailable"));
+    };
+    document.head.appendChild(script);
+  });
+  return api;
+}
+
+export default function SpotifyTrack({ id, controller, onStatus }) {
+  const container = useRef(null);
+  useEffect(() => {
+    let disposed = false;
+    let player;
+    const slot = document.createElement("div");
+    container.current.replaceChildren(slot);
+    loadPlayer().then((sdk) => {
+      if (disposed) return;
+      sdk.createController(slot, { uri: "spotify:track:" + id, height: 80, width: "100%" }, (next) => {
+        if (disposed) { next.destroy(); return; }
+        controller.current = player = next;
+        next.addListener("ready", () => {
+          if (!disposed) { onStatus("paused"); next.play(); }
+        });
+        next.addListener("playback_update", ({ data }) => {
+          if (!disposed) onStatus(data.isPaused ? "paused" : "playing");
+        });
+      });
+    }).catch(() => { if (!disposed) onStatus("paused"); });
+    return () => {
+      disposed = true;
+      if (controller.current === player) controller.current = null;
+      player?.destroy();
+    };
+  }, [id, controller, onStatus]);
+  return <div>
+    <div ref={container} />
+    <a className="underline" href={`https://open.spotify.com/track/${id}`} target="_blank" rel="noreferrer">Listen on Spotify ↗</a>
+  </div>;
+}

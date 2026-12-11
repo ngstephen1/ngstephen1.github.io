@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import SpotifyTrack from "./SpotifyTrack";
+import { useRef } from "react";
 
 export default function Speakers({ mix, playback, note }) {
   const remote = useRef(null);
-  useEffect(() => {
-    if (mix.video && !remote.current.open) remote.current.showModal();
-  }, [mix.video]);
+  const spotify = mix.songs[mix.songIndex].spotify;
   const playing = mix.status === "playing";
   const glyph = playing ? "Ⅱ" : mix.status === "loading" ? "…" : "▶";
   return (
@@ -67,7 +66,6 @@ export default function Speakers({ mix, playback, note }) {
         ref={remote}
         className="speaker-remote"
         aria-label="Speaker controls"
-        onClose={mix.closeVideo}
         onClick={(e) => {
           if (e.target === e.currentTarget) remote.current.close();
         }}
@@ -92,26 +90,19 @@ export default function Speakers({ mix, playback, note }) {
               ))}
             </select>
           </label>
-          {mix.video && (
-            <div className="speaker-video">
-              <iframe key={mix.video} title={mix.song} allow="autoplay; encrypted-media; fullscreen"
-                src={`https://www.youtube-nocookie.com/embed/${mix.video}?autoplay=1&playsinline=1`}
-                referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
-              <a href={`https://www.youtube.com/watch?v=${mix.video}`} target="_blank" rel="noreferrer">Watch on YouTube ↗</a>
-            </div>
-          )}
+          {spotify && <SpotifyTrack key={spotify} id={spotify} controller={mix.spotifyController} onStatus={mix.setSpotifyStatus} />}
           <div className="speaker-transport">
             <button aria-label="Previous song" onClick={() => mix.skipSong(-1)}>
               ◂◂
             </button>
-            {!mix.video && <button aria-label={playback} onClick={mix.togglePlayback}>
+            <button aria-label={playback} onClick={mix.togglePlayback}>
               {glyph}
-            </button>}
+            </button>
             <button aria-label="Next song" onClick={() => mix.skipSong(1)}>
               ▸▸
             </button>
           </div>
-          {!mix.songs[mix.songIndex].video && (
+          {!spotify && (
             <>
               <label>
                 Volume{" "}
