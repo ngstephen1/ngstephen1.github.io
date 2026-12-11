@@ -26,7 +26,7 @@ export default function StudioSearch({ settle }) {
   }, [open]);
 
   return (
-    <div className="studio-screen" onFocus={settle}>
+    <div className="studio-screen" data-search-open={open} onFocus={settle}>
       <div className="studio-screen-content">
         <h1>(Stee)gle</h1>
         <div
@@ -99,6 +99,16 @@ export default function StudioSearch({ settle }) {
               </motion.nav>
             )}
           </AnimatePresence>
+        </div>
+        <div className="studio-bio">
+          <p>
+            I’m looking for <strong>new grad roles in 2027</strong>. Top choices
+            are AI Engineer, Software Engineer, and Data Scientist/Engineer.
+          </p>
+          <p>
+            I also research how AI can listen and make music with people in real
+            time.
+          </p>
         </div>
       </div>
     </div>

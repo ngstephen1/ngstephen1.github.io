@@ -9,13 +9,13 @@ export default {
     extend: {
       colors: {
         "dark-purple": {
-          100: "#1F0A3C",
-          200: "#3A1E70",
-          300: "#5F3AA1",
+          100: "#191526",
+          200: "#302941",
+          300: "#4E3E69",
         },
-        "accent-text": "#D8B7FF",
-        "accent-color": "#779ECB",
-        "search-blue": "#29B6F6",
+        "accent-text": "#DED0F6",
+        "accent-color": "#342B49",
+        "search-blue": "#A8E5E0",
       },
       fontFamily: {
         roboto: ["var(--font-roboto)", "sans-serif"],

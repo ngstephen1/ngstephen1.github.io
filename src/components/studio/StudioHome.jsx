@@ -109,16 +109,6 @@ export default function StudioHome() {
           Playback failed. Tap the headphones to retry.
         </p>
       )}
-      <div className="studio-bio">
-        <p>
-          I’m looking for <strong>new grad roles in 2027</strong>. Top choices
-          are AI Engineer, Software Engineer, and Data Scientist/Engineer.
-        </p>
-        <p>
-          I also research how AI can listen and make music with people in real
-          time.
-        </p>
-      </div>
     </section>
   );
 }

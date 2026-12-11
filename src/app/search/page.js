@@ -469,7 +469,7 @@ function BadgeWall({ title, subtitle, items }) {
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
         <h2 className="text-sm uppercase tracking-wider">{title}</h2>
         {subtitle && (
-          <h3 className="text-xs uppercase tracking-[0.18em] text-white/45">
+          <h3 className="text-xs uppercase tracking-[0.18em] text-white/75">
             {subtitle}
           </h3>
         )}
@@ -619,7 +619,7 @@ export default function Search() {
           >
             {data.headline}
           </h2>
-          <h2 className="text-white opacity-50">{data.searchDescription}</h2>
+          <h2 className="text-violet-100/90">{data.searchDescription}</h2>
         </div>
 
         <ResultVisual data={data} />
