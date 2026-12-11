@@ -476,6 +476,8 @@ body:has(.studio-home) > div:last-of-type {
 .speaker-deck label {margin:14px 0;}
 .speaker-deck input {min-width:0;flex:1;accent-color:#d8ae7e;}
 
+.speaker-deck .speaker-window-sound {cursor:pointer;min-height:36px;margin-bottom:0;}
+.speaker-window-sound input {flex:none;width:1rem;height:1rem;}
 .speaker-remote {width:min(440px,94vw);max-height:92dvh;overflow:auto;}
 .speaker-playlist {flex-direction:column;align-items:stretch !important;}
 .speaker-playlist select {width:100%;padding:.55rem;color:#fff4e7;background:#382f2c;border:1px solid #806e60;border-radius:6px;}

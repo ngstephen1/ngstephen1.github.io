@@ -101,7 +101,11 @@ export default function StudioHome() {
         <div className="studio-frame">
           <motion.div className="studio-world" animate={entrance}>
             <div className="studio-photo" ref={backdrop} aria-hidden="true">
-              <SunsetWindow />
+              <SunsetWindow
+                studio={studio}
+                mix={mix}
+                performing={duetState.notes.length > 0 || duetState.intro === "playing"}
+              />
             </div>
             {canRender && (
               <SceneFallback>

@@ -1,24 +1,32 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import useWindowSound from "./useWindowSound";
 
-export default function SunsetWindow() {
-  const [enabled, setEnabled] = useState(false);
+export default function SunsetWindow({ studio, mix, performing }) {
+  const video = useRef(null);
+  const [motion, setMotion] = useState(false);
+  const [visible, setVisible] = useState(false);
+  useWindowSound({ studio, video, visible, motion, mix, performing });
   useEffect(() => {
-    const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
-    const update = () => setEnabled(motion.matches && !document.hidden);
+    const preference = window.matchMedia("(prefers-reduced-motion: no-preference)");
+    const update = () => {
+      setMotion(preference.matches);
+      setVisible(!document.hidden);
+    };
     update();
-    motion.addEventListener("change", update);
+    preference.addEventListener("change", update);
     document.addEventListener("visibilitychange", update);
     return () => {
-      motion.removeEventListener("change", update);
+      preference.removeEventListener("change", update);
       document.removeEventListener("visibilitychange", update);
     };
   }, []);
 
-  if (!enabled) return null;
+  if (!motion || !visible) return null;
   return (
     <video
+      ref={video}
       className="studio-sunset-window"
       src="/studio/sunset-window.mp4"
       autoPlay

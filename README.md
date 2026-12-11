@@ -66,4 +66,4 @@ git push origin main
 
 Thank you, Rumeza.
 
-The studio window features a stabilized, color-graded excerpt from [Luigi Cataldi’s sunset beach footage](https://www.pexels.com/video/a-sunset-on-the-beach-with-waves-and-sand-20233052/), used under the [Pexels License](https://www.pexels.com/license/).
+The studio window features a stabilized, color-graded excerpt and synchronized field audio from [Luigi Cataldi’s sunset beach footage](https://www.pexels.com/video/a-sunset-on-the-beach-with-waves-and-sand-20233052/), used under the [Pexels License](https://www.pexels.com/license/).

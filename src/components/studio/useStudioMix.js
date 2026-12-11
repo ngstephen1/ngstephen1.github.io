@@ -21,6 +21,14 @@ const catalogue = [
 
 export default function useStudioMix() {
   const [songs, setSongs] = useState(catalogue);
+  const [windowSound, setWindowSoundState] = useState(true);
+  useEffect(() => {
+    try { setWindowSoundState(localStorage.getItem("studio-window-sound") !== "off"); } catch {}
+  }, []);
+  function setWindowSound(on) {
+    setWindowSoundState(on);
+    try { localStorage.setItem("studio-window-sound", on ? "on" : "off"); } catch {}
+  }
   const pendingSpotify = useRef(null);
   const [spotifyRetry, setSpotifyRetry] = useState(0);
   useLayoutEffect(() => {
@@ -388,6 +396,8 @@ export default function useStudioMix() {
   const hasOutput = volume > 0 && monitors.some(Boolean);
   const hasBacking = !songs[songIndex].directory || audibleChannels.some((on, i) => on && levels[i] > 0);
   return {
+    windowSound,
+    setWindowSound,
     status,
     speakerPlaying: status === "playing" && (Boolean(spotifyId) || (hasOutput && hasBacking)),
     channels,

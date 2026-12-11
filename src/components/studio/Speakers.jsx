@@ -166,6 +166,11 @@ export default function Speakers({ mix, playback, note }) {
               </div>
             </>
           )}
+          <label className="speaker-window-sound">
+            <input type="checkbox" checked={mix.windowSound}
+              onChange={event => mix.setWindowSound(event.target.checked)} />
+            Ocean &amp; wind
+          </label>
         </div>
       </dialog>
     </>
