@@ -9,9 +9,9 @@ export const tracks = ["Drums", "Bass", "Keys", "Guitar"];
 const initialChannels = () => tracks.map(() => true);
 // Studio mixes use synchronized stems. Released recordings use their official players.
 const catalogue = [
+  { title: "If December Never Ends", artist: "Anson Seabra", spotify: "2WcHt4exAsZfGOFo58kc4f" },
   { title: "Kintsugi Hearts Dream", artist: "Stephen Nguyen", cover: "/search-img/ai-mv-bts.png", audio: "/studio/kintsugi-hearts-dream.mp3", tempo: 70.8 },
   { title: "After Hours", cover: "/studio/producer-desk-sunset.webp", directory: "/studio/after-hours", tempo: 84 },
-  { title: "If December Never Ends", artist: "Anson Seabra", spotify: "2WcHt4exAsZfGOFo58kc4f" },
   { title: "Last Christmas", artist: "Wham!", spotify: "2yVRURlW6lq9HZOq6ON5vI" },
   { title: "All I Want for Christmas Is You", artist: "Mariah Carey", spotify: "0bYg9bo50gSsH3LtXe2SQn" },
   { title: "Santa Tell Me", artist: "Ariana Grande", spotify: "7KDbvrIytRaZmIE8KCj0Ul" },
@@ -23,15 +23,16 @@ export default function useStudioMix() {
   const [spotifyRequested, setSpotifyRequested] = useState(false);
   useLayoutEffect(() => {
     const order = [...catalogue];
-    for (let i = order.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
+    // The speaker opens with Anson Seabra. Shuffle only the remaining tracks.
+    for (let i = order.length - 1; i > 1; i--) {
+      const j = 1 + Math.floor(Math.random() * i);
       [order[i], order[j]] = [order[j], order[i]];
     }
     try {
       const key = "studio-playlist-order";
       const signature = () => JSON.stringify(order.map(song => song.title));
       if (sessionStorage.getItem(key) === signature()) {
-        [order[0], order[1]] = [order[1], order[0]];
+        [order[1], order[2]] = [order[2], order[1]];
       }
       sessionStorage.setItem(key, signature());
     } catch { /* Storage is optional for shuffling. */ }

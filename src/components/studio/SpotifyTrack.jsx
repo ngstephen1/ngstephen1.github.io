@@ -29,6 +29,9 @@ export default function SpotifyTrack({ id, controller, onStatus }) {
       if (disposed) return;
       sdk.createController(slot, { uri: "spotify:track:" + id, height: 80, width: "100%" }, (next) => {
         if (disposed) { next.destroy(); return; }
+        // A first speaker click can arrive while the controls dialog is closed.
+        const frame = container.current.querySelector("iframe");
+        if (frame) frame.loading = "eager";
         controller.current = player = next;
         next.addListener("ready", () => {
           if (!disposed) { onStatus("paused"); next.play(); }
