@@ -34,6 +34,7 @@ export default function StudioHome() {
   useLayoutEffect(() => {
     if (studio.current.takeInstruments?.(duet)) mix.togglePlayback();
   }, [duet, mix.togglePlayback]);
+  const [windowOpen, setWindowOpen] = useState(true);
   const [holdingGuitar, setHoldingGuitar] = useState(false);
   const [guitarFingering, setGuitarFingering] = useState(null);
   const reduced = useReducedMotion();
@@ -103,6 +104,7 @@ export default function StudioHome() {
             <div className="studio-photo" ref={backdrop} aria-hidden="true">
               <SunsetWindow
                 studio={studio}
+                open={windowOpen}
                 mix={mix}
                 performing={duetState.notes.length > 0 || duetState.intro === "playing"}
               />
@@ -118,6 +120,13 @@ export default function StudioHome() {
                 />
               </SceneFallback>
             )}
+            <button
+              type="button"
+              className="studio-window-hit"
+              aria-label={windowOpen ? "Close studio window" : "Open studio window"}
+              title={windowOpen ? "Close studio window" : "Open studio window"}
+              onClick={() => setWindowOpen(open => !open)}
+            />
             <DeskControls
               mix={mix}
               octave={octave}

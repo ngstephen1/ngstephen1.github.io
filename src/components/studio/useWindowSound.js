@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-export default function useWindowSound({ studio, video, visible, motion, mix, performing }) {
+export default function useWindowSound({ studio, video, visible, motion, open, mix, performing }) {
   const { getSession, windowSound, volume, speakerPlaying } = mix;
   const [ctx, setContext] = useState(null);
   const [buffer, setBuffer] = useState(null);
@@ -42,10 +42,14 @@ export default function useWindowSound({ studio, video, visible, motion, mix, pe
     if (!ctx) return;
     const gain = ctx.createGain();
     gain.gain.value = 0;
-    gain.connect(ctx.destination);
-    output.current = gain;
+    const glass = ctx.createBiquadFilter();
+    glass.type = "lowpass";
+    glass.Q.value = -3;
+    gain.connect(glass).connect(ctx.destination);
+    output.current = { input: gain, glass };
     return () => {
       gain.disconnect();
+      glass.disconnect();
       output.current = null;
     };
   }, [ctx]);
@@ -53,9 +57,15 @@ export default function useWindowSound({ studio, video, visible, motion, mix, pe
   const music = speakerPlaying || performing;
   useEffect(() => {
     if (!ctx) return;
-    const level = volume * (music ? 0.25 : 0.6);
-    output.current.gain.setTargetAtTime(level, ctx.currentTime, music ? 0.12 : 0.65);
-  }, [ctx, music, volume]);
+    const level = volume * (music ? 0.25 : 0.6) * (open ? 1 : 0.4);
+    output.current.input.gain.setTargetAtTime(level, ctx.currentTime, music || !open ? 0.12 : 0.65);
+  }, [ctx, music, volume, open]);
+
+  useEffect(() => {
+    if (!ctx) return;
+    const cutoff = open ? Math.min(18000, ctx.sampleRate * 0.45) : 920;
+    output.current.glass.frequency.setTargetAtTime(cutoff, ctx.currentTime, 0.13);
+  }, [ctx, open]);
 
   useEffect(() => {
     if (!ctx || !buffer || !windowSound || !visible) return;
@@ -91,7 +101,7 @@ export default function useWindowSound({ studio, video, visible, motion, mix, pe
       const fade = ctx.createGain();
       fade.gain.setValueAtTime(0, ctx.currentTime);
       fade.gain.linearRampToValueAtTime(1, ctx.currentTime + 0.08);
-      source.connect(fade).connect(output.current);
+      source.connect(fade).connect(output.current.input);
       source.onended = () => { source.disconnect(); fade.disconnect(); };
       voice = { source, fade, started: ctx.currentTime, origin: ctx.currentTime - position };
       source.start(ctx.currentTime, position);

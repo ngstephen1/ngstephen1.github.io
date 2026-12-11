@@ -64,6 +64,89 @@ body:has(.studio-home) > div:last-of-type {
 @media (prefers-reduced-motion: reduce) {
   .studio-sunset-window { display: none; }
 }
+/* Subtract the photographed foreground so the sash passes behind the vine and sill. */
+.studio-window-glazing {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mask-image: linear-gradient(white, white), url("/studio/window-foreground.png");
+  mask-mode: alpha, luminance;
+  mask-size: 100% 100%;
+  mask-composite: subtract;
+}
+.studio-window-track {
+  position: absolute;
+  left: 13.4%;
+  top: 0;
+  width: 9.05%;
+  height: 32%;
+  overflow: hidden;
+  container-type: inline-size;
+}
+.studio-window-sash {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(104deg, transparent 14%, #e8f4f51d 16%, transparent 21%, transparent 69%, #f8edcf24 70%, transparent 76%),
+    linear-gradient(164deg, #b2c8ce31, #5a778d16 48%, #c9a68025);
+  box-shadow: inset 0 -2.6cqw 1cqw #292422b8, inset 0 0 3cqw #34363555;
+  transition: transform 760ms cubic-bezier(.35, .03, .2, 1);
+}
+.studio-window-glazing[data-open="true"] .studio-window-sash {
+  transform: translateX(87%);
+}
+/* Brushed metal stile and a short, raised pull on its room-facing edge. */
+.studio-window-sash::before,
+.studio-window-sash::after {
+  content: "";
+  position: absolute;
+}
+.studio-window-sash::before {
+  inset: 0 auto 0 0;
+  width: 5.4%;
+  background: linear-gradient(90deg, #252322, #7f7567 19%, #4a423b 42%, #332f2d 76%, #a99b84 92%, #494039);
+  box-shadow: 1cqw 0 1.4cqw #291d2348;
+}
+.studio-window-sash::after {
+  left: 1.6%;
+  top: 50%;
+  width: 4.2%;
+  height: 9%;
+  border-radius: 40%;
+  background: linear-gradient(90deg, #5b5143, #a39680 28%, #d1bea2 44%, #796b57 75%, #433a34);
+  box-shadow: 1cqw 1.2cqw 1.1cqw #201910a8;
+}
+.studio-window-hit {
+  position: absolute;
+  z-index: 2;
+  inset: 0 auto auto 0;
+  width: 28.9%;
+  height: 31.8%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  clip-path: polygon(0 0, 100% 0, 100% 70%, 87% 94%, 53% 94%, 50% 100%, 0 100%);
+}
+.studio-home .studio-window-hit:focus-visible {
+  outline: none;
+}
+.studio-window-hit:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 5% 26% 9% 47%;
+  border: 2px solid #ffe5ac;
+  box-shadow: 0 0 0 1px #3b3029;
+}
+@media (hover: hover) {
+  .studio-world:has(.studio-window-hit:hover) .studio-window-sash::after {
+    filter: brightness(1.35);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-window-sash { transition: none; }
+}
 .studio-canvas {
   z-index: 1;
 }

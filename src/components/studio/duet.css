@@ -68,6 +68,13 @@
   .desk-guitar {
     --guitar-proximity: .23;
     min-width: 44px;
+  }
+  /* Give the body a generous touch target below the windowsill. Above it,
+     only the photographed neck and headstock should catch a tap. */
+  .desk-guitar::before {
+    content: "";
+    position: absolute;
+    inset: 31% 0 0;
     pointer-events: auto;
   }
 }
