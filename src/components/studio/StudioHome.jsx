@@ -7,6 +7,7 @@ import GuitarView, { DeskGuitar, DuetSwitch } from "./GuitarView";
 import useStudioDuet from "./useStudioDuet";
 import DeskControls from "./DeskControls";
 import PlayableKeys from "./PlayableKeys";
+import SunsetWindow from "./SunsetWindow";
 import StudioSignature from "./StudioSignature";
 import StudioSearch from "./StudioSearch";
 import useStudioMix from "./useStudioMix";
@@ -27,6 +28,7 @@ class SceneFallback extends Component {
 
 export default function StudioHome() {
   const studio = useRef(null);
+  const backdrop = useRef(null);
   const mix = useStudioMix();
   const [duet, duetState] = useStudioDuet(mix);
   useLayoutEffect(() => {
@@ -98,10 +100,13 @@ export default function StudioHome() {
       >
         <div className="studio-frame">
           <motion.div className="studio-world" animate={entrance}>
-            <div className="studio-photo" aria-hidden="true" />
+            <div className="studio-photo" ref={backdrop} aria-hidden="true">
+              <SunsetWindow />
+            </div>
             {canRender && (
               <SceneFallback>
                 <StudioScene
+                  backdrop={backdrop}
                   mix={mix}
                   performing={duetState.notes.length > 0}
                   reduced={reduced}

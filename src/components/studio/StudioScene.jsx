@@ -125,6 +125,7 @@ const fixtures = [
       [26, 426],
       [38, 391],
     ],
+    windowOccluder: true,
     z: 58,
     thickness: 20,
   },
@@ -166,7 +167,7 @@ function plateGeometry(points, thickness) {
   return geometry;
 }
 
-function Surface({ points, z, thickness = 3, texture, ...events }) {
+function Surface({ points, z, thickness = 3, texture, alphaMap = null, ...events }) {
   const geometry = useMemo(
     () => plateGeometry(points, thickness),
     [points, thickness],
@@ -174,7 +175,13 @@ function Surface({ points, z, thickness = 3, texture, ...events }) {
   useEffect(() => () => geometry.dispose(), [geometry]);
   return (
     <mesh geometry={geometry} position-z={z - thickness} {...events}>
-      <meshBasicMaterial attach="material-0" map={texture} toneMapped={false} />
+      <meshBasicMaterial
+        attach="material-0"
+        map={texture}
+        alphaMap={alphaMap}
+        alphaTest={alphaMap ? 0.5 : 0}
+        toneMapped={false}
+      />
       <meshStandardMaterial
         attach="material-1"
         color="#352737"
@@ -297,8 +304,11 @@ function Pad({ index, enabled, toggle, setCursor, reduced }) {
   );
 }
 
-function Desk({ mix, performing, reduced, onReady }) {
-  const texture = useLoader(THREE.TextureLoader, plateURL);
+function Desk({ mix, performing, reduced, onReady, backdrop }) {
+  const [texture, windowForeground] = useLoader(THREE.TextureLoader, [
+    plateURL,
+    "/studio/window-foreground.png",
+  ]);
   texture.colorSpace = THREE.SRGBColorSpace;
   const { gl, camera, invalidate } = useThree();
   const drift = useRef({ x: 0, y: 0 });
@@ -312,6 +322,7 @@ function Desk({ mix, performing, reduced, onReady }) {
   useEffect(() => {
     onReady();
     const canvas = gl.domElement;
+    const photo = backdrop.current;
     const move = (e) => {
       if (reduced || e.pointerType !== "mouse" || dragging.current) return;
       const bounds = canvas.getBoundingClientRect();
@@ -329,10 +340,11 @@ function Desk({ mix, performing, reduced, onReady }) {
     canvas.addEventListener("pointerleave", rest);
     if (reduced) rest();
     return () => {
+      photo?.style.removeProperty("transform");
       canvas.removeEventListener("pointermove", move);
       canvas.removeEventListener("pointerleave", rest);
     };
-  }, [gl, invalidate, onReady, reduced]);
+  }, [gl, invalidate, onReady, reduced, backdrop]);
   useFrame((_, dt) => {
     const pos = moving.current,
       goal = drift.current;
@@ -343,6 +355,15 @@ function Desk({ mix, performing, reduced, onReady }) {
     pos.y += (goal.y - pos.y) * factor;
     camera.position.set(pos.x, pos.y, 1100);
     camera.lookAt(0, 0, 98);
+    // Project the native video and its still onto the same z=0 plane as the desk.
+    // The browser can then play the surf while the demand-rendered canvas sleeps.
+    camera.updateMatrixWorld();
+    const view = camera.matrixWorldInverse.elements;
+    const scale = gl.domElement.width / (W * gl.getPixelRatio());
+    if (backdrop.current) {
+      backdrop.current.style.transform =
+        `matrix(${view[0]},${-view[1]},${-view[4]},${view[5]},${view[12] * scale},${-view[13] * scale})`;
+    }
     if (Math.abs(goal.x - pos.x) + Math.abs(goal.y - pos.y) > 0.035)
       invalidate();
   });
@@ -362,12 +383,8 @@ function Desk({ mix, performing, reduced, onReady }) {
         color="#ffddbe"
         intensity={1.6}
       />
-      <mesh>
-        <planeGeometry args={[W, H]} />
-        <meshBasicMaterial map={texture} toneMapped={false} />
-      </mesh>
-      {fixtures.map((part, i) => (
-        <Surface key={i} {...part} texture={texture} />
+      {fixtures.map(({ windowOccluder, ...part }, i) => (
+        <Surface key={i} {...part} texture={texture} alphaMap={windowOccluder ? windowForeground : null} />
       ))}
       <SpeakerCone
         x={346}

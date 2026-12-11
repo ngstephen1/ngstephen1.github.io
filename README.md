@@ -65,3 +65,5 @@ git push origin main
 ## Acknowledgments
 
 Thank you, Rumeza.
+
+The studio window uses color-graded footage from [View from a calm beach during a sunset](https://mixkit.co/free-stock-video/view-from-a-calm-beach-during-a-sunset-44498/), under the [Mixkit Stock Video Free License](https://mixkit.co/license/#videoFree).

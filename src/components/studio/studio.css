@@ -47,6 +47,23 @@ body:has(.studio-home) > div:last-of-type {
   background: #211921 url("/studio/producer-desk-sunset.webp") center/100% 100%
     no-repeat;
 }
+.studio-sunset-window {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 30.14354%; /* The filmed crop occupies 504 × 352 pixels on the studio plate. */
+  height: auto;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .45s ease-out;
+  mask-image: linear-gradient(to left, transparent, black 2%), linear-gradient(to top, transparent, black 2%);
+  mask-composite: intersect;
+}
+.studio-sunset-window[data-playing] {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-sunset-window { display: none; }
+}
 .studio-canvas {
   z-index: 1;
 }
