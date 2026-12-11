@@ -24,6 +24,44 @@ export function DuetSwitch({ enabled, onClick }) {
 }
 
 export function DeskGuitar({ notes, onPickup }) {
+  const face = useRef(null);
+  useEffect(() => {
+    const path = face.current;
+    const guitar = path.closest("button");
+    const stage = path.closest(".studio-stage");
+    // Sample the visible silhouette once, in the photograph's coordinates.
+    const reach = 135;
+    const length = path.getTotalLength();
+    const edge = Array.from({ length: 80 }, (_, i) =>
+      path.getPointAtLength((i / 80) * length),
+    );
+    function clear() {
+      guitar.style.removeProperty("--guitar-proximity");
+    }
+    function approach(event) {
+      if (event.pointerType === "touch") return clear();
+      const matrix = path.getScreenCTM();
+      if (!matrix) return;
+      const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(
+        matrix.inverse(),
+      );
+      const distance = path.isPointInFill(point)
+        ? 0
+        : Math.min(...edge.map((p) => Math.hypot(point.x - p.x, point.y - p.y)));
+      if (distance >= reach) return clear();
+      const light = (1 - distance / reach).toFixed(2);
+      guitar.style.setProperty("--guitar-proximity", light);
+    }
+    stage.addEventListener("pointermove", approach, { passive: true });
+    stage.addEventListener("pointerleave", clear);
+    window.addEventListener("blur", clear);
+    return () => {
+      stage.removeEventListener("pointermove", approach);
+      stage.removeEventListener("pointerleave", clear);
+      window.removeEventListener("blur", clear);
+    };
+  }, []);
+
   return (
     <button
       type="button"
@@ -32,21 +70,49 @@ export function DeskGuitar({ notes, onPickup }) {
       aria-haspopup="dialog"
       onClick={onPickup}
     >
-      {tuning.map((_, i) => {
-        const note = notes.findLast(
-          (n) => n.part === "guitar" && n.string === i,
-        );
-        return (
-          <i
-            key={note?.role === "intro" ? note.id : i}
-            aria-hidden="true"
-            data-role={note?.role}
-            style={{ "--string": i }}
+      <span className="desk-guitar-surface" aria-hidden="true">
+        <svg viewBox="0 128 188 560" focusable="false">
+          <defs>
+            <linearGradient id="guitar-window-light" x1="0" y1="0" x2="1" y2="0.7">
+              <stop stopColor="#fff0c4" />
+              <stop offset=".36" stopColor="#f7c88f" stopOpacity=".75" />
+              <stop offset=".72" stopColor="#df9756" stopOpacity=".32" />
+              <stop offset="1" stopColor="#ffe1a2" />
+            </linearGradient>
+          </defs>
+          <path
+            ref={face}
+            className="desk-guitar-wood"
+            fill="url(#guitar-window-light)"
+            fillOpacity=".16"
+            d="M0 682 V512 Q12 492 9 462 Q5 405 62 388 L85 209 L84 192
+               L96 141 L117 134 L139 138 L125 193 Q124 199 111 208 L98 377
+               C139 372 162 386 162 419 C164 449 142 467 151 497
+               C159 525 179 549 179 590 Q147 589 135 598 L134 611
+               C100 608 78 640 90 677 Q45 684 0 682 Z"
           />
-        );
-      })}
-      <span>
-        Pick up guitar <b aria-hidden="true">↗</b>
+          <path
+            fill="none"
+            stroke="url(#guitar-window-light)"
+            strokeOpacity=".8"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            d="M100 378 C138 375 161 386 162 419 C164 449 142 467 151 497
+               C159 525 177 548 179 585 M89 440 C49 430 30 493 55 512"
+          />
+        </svg>
+        {tuning.map((_, i) => {
+          const note = notes.findLast(
+            (n) => n.part === "guitar" && n.string === i,
+          );
+          return (
+            <i
+              key={note?.role === "intro" ? note.id : i}
+              data-role={note?.role}
+              style={{ "--string": i }}
+            />
+          );
+        })}
       </span>
     </button>
   );

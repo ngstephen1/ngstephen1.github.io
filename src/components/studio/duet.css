@@ -1,31 +1,58 @@
 /* Physical controls stay registered to the desk photograph as the room scales. */
 .desk-guitar {
+  --guitar-light: var(--guitar-proximity, 0);
   position: absolute;
   z-index: 3;
   left: 0;
-  top: 14.9%;
-  width: 11.15%;
-  height: 57.5%;
-  min-width: 44px;
-  cursor: grab;
-  color: #fff3dd;
-  border-radius: 45% 35% 40% 27%;
-  background: transparent;
-}
-.desk-guitar:active {
-  cursor: grabbing;
-}
-.desk-guitar i {
-  position: absolute;
-  width: max(1px, 0.11%);
-  height: 62%;
-  left: calc(29% + var(--string) * 2.4%);
-  top: 18%;
-  transform: rotate(7deg);
+  top: 13.603%;
+  width: 11.244%;
+  height: 59.511%;
+  padding: 0;
+  border: 0;
   background: transparent;
   pointer-events: none;
 }
+.desk-guitar-surface {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  aspect-ratio: 188 / 560;
+}
+.desk-guitar-surface svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: var(--guitar-light);
+}
+.desk-guitar-wood {
+  pointer-events: fill;
+  cursor: pointer;
+}
+.studio-home .desk-guitar:focus-visible,
+.desk-guitar:active {
+  --guitar-light: 1;
+  outline: none;
+}
+.desk-guitar:focus-visible .desk-guitar-wood {
+  stroke: #ffedc6;
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+.desk-guitar i {
+  position: absolute;
+  width: 1px;
+  height: 66%;
+  left: calc(45.7% + var(--string) * 2.4%);
+  top: 14.3%;
+  transform-origin: top;
+  rotate: calc(7deg - var(--string) * .3deg);
+  opacity: var(--guitar-light);
+  background: linear-gradient(transparent 5%, #e6bc8477 34%, #fff2cb 53%, #d6ad7544 78%, transparent);
+  pointer-events: none;
+}
 .desk-guitar i[data-role] {
+  opacity: 1;
   background: #ffe1a8;
   box-shadow: 0 0 5px 1px #f9b270;
 }
@@ -33,31 +60,22 @@
   background: #c1ffea;
   box-shadow: 0 0 6px 1px #73cebf;
 }
-.desk-guitar span {
-  position: absolute;
-  bottom: 10%;
-  left: 25%;
-  display: flex;
-  align-items: center;
-  gap: 0.6em;
-  white-space: nowrap;
-  padding: 0.35em 0.7em;
-  border: 1px solid #d8b2848c;
-  border-radius: 999px;
-  background: #281c19e8;
-  font:
-    13px/1.2 var(--font-ropa-sans),
-    sans-serif;
-  box-shadow: 0 2px 8px #160c09aa;
-  transition: background-color 0.18s;
+@media (prefers-reduced-motion: no-preference) {
+  .desk-guitar-surface svg,
+  .desk-guitar i:not([data-role]) {
+    transition: opacity 140ms ease-out;
+  }
+  .desk-guitar i:not([data-role]) {
+    background-size: 100% 155%;
+    background-position-y: calc(100% * var(--guitar-light));
+  }
 }
-.desk-guitar span b {
-  color: #edc69b;
-  font-weight: normal;
-}
-.desk-guitar:hover span,
-.desk-guitar:focus-visible span {
-  background: #533b2d;
+@media (hover: none) {
+  .desk-guitar {
+    --guitar-proximity: .23;
+    min-width: 44px;
+    pointer-events: auto;
+  }
 }
 .studio-keybed polygon.answering {
   fill: url(#pressed-key-surface);
@@ -467,10 +485,6 @@
     top: 3px;
     font-size: 13px;
   }
-  .desk-guitar span {
-    left: 6%;
-    font-size: 11px;
-  }
 }
 @media (orientation: landscape) and (max-height: 560px) {
   .guitar-dialog {
@@ -513,11 +527,6 @@
   }
   .guitar-part-monitor {
     padding-top: 4px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .desk-guitar span {
-    transition: none;
   }
 }
 
@@ -683,17 +692,17 @@
   @keyframes picked-intro-string {
     0%,
     35% {
-      transform: translateX(1.2px) rotate(7deg);
+      transform: translateX(1.2px);
     }
     16%,
     52% {
-      transform: translateX(-1px) rotate(7deg);
+      transform: translateX(-1px);
     }
     75% {
-      transform: translateX(0.45px) rotate(7deg);
+      transform: translateX(0.45px);
     }
     100% {
-      transform: rotate(7deg);
+      transform: none;
     }
   }
 }
