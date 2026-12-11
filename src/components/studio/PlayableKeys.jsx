@@ -92,7 +92,7 @@ export default function PlayableKeys({ duet, notes, settle, octave }) {
           patternUnits="userSpaceOnUse"
         >
           <image
-            href="/studio/producer-desk.webp"
+            href="/studio/producer-desk-sunset.webp"
             y="3"
             width="1672"
             height="941"

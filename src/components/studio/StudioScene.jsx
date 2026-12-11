@@ -8,7 +8,7 @@ import * as THREE from "three";
 // reference-image pixels. Depth is in the same units, toward the seated visitor.
 const W = 1672,
   H = 941;
-const plateURL = "/studio/producer-desk.webp";
+const plateURL = "/studio/producer-desk-sunset.webp";
 const padColors = ["#ce936d", "#be889b", "#a097ca", "#80aaa5"];
 const xy = (x, y) => [x - W / 2, H / 2 - y];
 const rim = (x, y, rx, ry, count = 48) =>

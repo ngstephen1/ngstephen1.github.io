@@ -114,14 +114,6 @@ export default function StudioHome() {
                 setHoldingGuitar(true);
               }}
             />
-            <div className="studio-miniature" aria-hidden="true">
-              <img
-                src="/studio/architecture-miniature.png"
-                width="240"
-                height="240"
-                alt=""
-              />
-            </div>
             <StudioSearch
               settle={() => {
                 settle();
