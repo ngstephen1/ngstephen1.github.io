@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import dynamic from "next/dynamic";
 import { motion, useAnimationControls, useReducedMotion } from "motion/react";
 import { Component, useCallback, useEffect, useState } from "react";
@@ -115,19 +114,14 @@ export default function StudioHome() {
                 setHoldingGuitar(true);
               }}
             />
-            <Link
-              href="/notebook"
-              className="studio-miniature"
-              aria-label="Explore the architectural miniature"
-              title="Architecture notebook"
-            >
+            <div className="studio-miniature" aria-hidden="true">
               <img
                 src="/studio/architecture-miniature.png"
                 width="240"
                 height="240"
                 alt=""
               />
-            </Link>
+            </div>
             <StudioSearch
               settle={() => {
                 settle();

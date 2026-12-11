@@ -351,6 +351,7 @@ body:has(.studio-home) > div:last-of-type {
 }
 
 .studio-miniature {
+  pointer-events: none;
   position: absolute;
   z-index: 3;
   left: 9.4%;
