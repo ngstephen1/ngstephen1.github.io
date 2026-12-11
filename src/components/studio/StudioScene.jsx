@@ -373,7 +373,7 @@ function Desk({ mix, reduced, onReady }) {
         y={453}
         radius={70}
         texture={texture}
-        playing={mix.status === "playing" && !reduced}
+        playing={mix.status === "playing" && mix.monitors[0] && !reduced}
         bassEnergy={mix.bassEnergy}
       />
       <SpeakerCone
@@ -381,7 +381,7 @@ function Desk({ mix, reduced, onReady }) {
         y={466}
         radius={68}
         texture={texture}
-        playing={mix.status === "playing" && !reduced}
+        playing={mix.status === "playing" && mix.monitors[1] && !reduced}
         bassEnergy={mix.bassEnergy}
       />
       <Surface

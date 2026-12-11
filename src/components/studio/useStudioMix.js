@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { monitorOutput } from "./monitorOutput";
+
 export const tracks = ["Drums", "Bass", "Keys", "Guitar"];
 const initialChannels = () => tracks.map(() => true);
 // All four excerpts start on the same downbeat and share this tempo.
@@ -14,6 +16,39 @@ export default function useStudioMix() {
   const [audibleChannels, setAudibleChannels] = useState(initialChannels);
   const [volume, setVolumeState] = useState(0.52);
   const settings = useRef({ volume: 0.52, channels: initialChannels() });
+  const [monitors, setMonitors] = useState([true, true]);
+  const [levels, setLevels] = useState([1, 1, 1, 1, 0.5, 0.5, 0.5]);
+  const consoleState = useRef({ monitors, levels });
+  const toggleMonitor = (index) => {
+    const next = consoleState.current.monitors.map((on, i) =>
+      i === index ? !on : on,
+    );
+    consoleState.current.monitors = next;
+    setMonitors(next);
+    const session = engine.current;
+    if (session)
+      session.outputs[index].gain.setTargetAtTime(
+        Number(next[index]),
+        session.ctx.currentTime,
+        0.012,
+      );
+  };
+  const adjustLevel = (index, value) => {
+    const next = consoleState.current.levels.slice();
+    next[index] = value;
+    consoleState.current.levels = next;
+    setLevels(next);
+    const session = engine.current;
+    if (session) {
+      const param =
+        index < 4 ? session.faders[index].gain : session.eq[index - 4].gain;
+      param.setTargetAtTime(
+        index < 4 ? value : (value - 0.5) * 20,
+        session.ctx.currentTime,
+        0.02,
+      );
+    }
+  };
   const active = useRef(true);
 
   const stop = useCallback((session) => {
@@ -70,10 +105,30 @@ export default function useStudioMix() {
         const analyser = ctx.createAnalyser();
         analyser.fftSize = 256;
         master.connect(analyser);
-        analyser.connect(ctx.destination);
-        const gains = tracks.map(() => {
+        const outputs = monitorOutput(
+          ctx,
+          analyser,
+          consoleState.current.monitors,
+        );
+        const eq = ["lowshelf", "peaking", "highshelf"].map((type, i) => {
+          const filter = ctx.createBiquadFilter();
+          filter.type = type;
+          filter.frequency.value = [180, 1300, 4500][i];
+          filter.gain.value = (consoleState.current.levels[i + 4] - 0.5) * 20;
+          return filter;
+        });
+        eq[0].connect(eq[1]);
+        eq[1].connect(eq[2]);
+        eq[2].connect(master);
+        const faders = tracks.map((_, i) => {
+          const g = ctx.createGain();
+          g.gain.value = consoleState.current.levels[i];
+          g.connect(eq[0]);
+          return g;
+        });
+        const gains = tracks.map((_, i) => {
           const gain = ctx.createGain();
-          gain.connect(master);
+          gain.connect(faders[i]);
           return gain;
         });
         session = {
@@ -84,6 +139,9 @@ export default function useStudioMix() {
           buffers: null,
           pending: null,
           analyser,
+          eq,
+          faders,
+          outputs,
           spectrum: new Uint8Array(analyser.frequencyBinCount),
           lightTimers: [],
           offset: 0,
@@ -216,6 +274,10 @@ export default function useStudioMix() {
     channels,
     audibleChannels,
     bassEnergy,
+    monitors,
+    toggleMonitor,
+    levels,
+    adjustLevel,
     volume,
     setVolume,
     toggleChannel,

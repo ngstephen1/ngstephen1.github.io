@@ -56,14 +56,12 @@ export default function StudioSearch({ settle }) {
             </button>
             <a
               href="#studio-listen"
-              aria-label="Go to studio playback"
+              aria-label="Play or pause studio mix"
               title="Studio playback"
               onClick={(e) => {
                 e.preventDefault();
                 const control = document.getElementById("studio-listen");
-                const details = control?.closest("details");
-                if (details) details.open = true;
-                control?.focus();
+                control?.click();
               }}
             >
               <Image

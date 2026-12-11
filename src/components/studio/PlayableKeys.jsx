@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { monitorOutput } from "./monitorOutput";
+
 // Key edges follow the perspective of the photographed controller.
 const naturals = [0, 2, 4, 5, 7, 9, 11];
 const keys = [];
@@ -28,7 +30,7 @@ for (let i = 0; i < 20; i++) {
 const keyMap = "awsedftgyhujkolp";
 const allKeys = [...keys, ...sharps];
 
-export default function PlayableKeys({ volume, settle }) {
+export default function PlayableKeys({ volume, settle, monitors, octave }) {
   const audio = useRef(null);
   const voices = useRef(new Map());
   const [held, setHeld] = useState([]);
@@ -43,6 +45,15 @@ export default function PlayableKeys({ volume, settle }) {
       );
   }, [volume]);
 
+  useEffect(() => {
+    audio.current?.outputs.forEach((g, i) =>
+      g.gain.setTargetAtTime(
+        Number(monitors[i]),
+        audio.current.ctx.currentTime,
+        0.012,
+      ),
+    );
+  }, [monitors]);
   function release(id) {
     const voice = voices.current.get(id);
     if (!voice) return;
@@ -53,10 +64,16 @@ export default function PlayableKeys({ volume, settle }) {
     else voice.env.gain.cancelScheduledValues(now);
     voice.env.gain.setTargetAtTime(0, now, 0.065);
     voice.osc.stop(now + 0.45);
-    setHeld([...voices.current.values()].map((v) => v.note));
+    setHeld(
+      [...voices.current.values()].map((v) => (v.string ? -v.note : v.note)),
+    );
   }
-  function play(id, note) {
-    if (voices.current.get(id)?.note === note) return;
+  function play(id, note, string = false) {
+    if (
+      voices.current.get(id)?.note === note &&
+      voices.current.get(id)?.string === string
+    )
+      return;
     release(id);
     if (note == null) return;
     settle();
@@ -68,32 +85,40 @@ export default function PlayableKeys({ volume, settle }) {
         compressor = ctx.createDynamicsCompressor();
       master.gain.value = latestVolume.current * 0.3;
       master.connect(compressor);
-      compressor.connect(ctx.destination);
+      const outputs = monitorOutput(ctx, compressor, monitors);
       const wave = ctx.createPeriodicWave(
         new Float32Array(7),
         new Float32Array([0, 1, 0.32, 0.18, 0.09, 0.04, 0.015]),
       );
-      audio.current = { ctx, master, wave };
+      audio.current = { ctx, master, wave, outputs };
     }
     const { ctx, master, wave } = audio.current;
     ctx.resume().catch(() => {});
     const osc = ctx.createOscillator(),
       env = ctx.createGain(),
       now = ctx.currentTime;
-    osc.setPeriodicWave(wave);
-    osc.frequency.value = 440 * 2 ** ((note - 69) / 12);
+    if (string) osc.type = "triangle";
+    else osc.setPeriodicWave(wave);
+    osc.frequency.value =
+      440 * 2 ** ((note + (string ? 0 : 12 * octave) - 69) / 12);
     env.gain.setValueAtTime(0, now);
     env.gain.linearRampToValueAtTime(0.85, now + 0.009);
-    env.gain.setTargetAtTime(0.26, now + 0.01, 0.31);
+    env.gain.setTargetAtTime(
+      string ? 0 : 0.26,
+      now + 0.01,
+      string ? 0.22 : 0.31,
+    );
     osc.connect(env);
     env.connect(master);
     osc.onended = () => {
       osc.disconnect();
       env.disconnect();
     };
-    voices.current.set(id, { ctx, osc, env, note });
+    voices.current.set(id, { ctx, osc, env, note, string });
     osc.start();
-    setHeld([...voices.current.values()].map((v) => v.note));
+    setHeld(
+      [...voices.current.values()].map((v) => (v.string ? -v.note : v.note)),
+    );
   }
   useEffect(() => {
     const silence = () => {
@@ -139,14 +164,13 @@ export default function PlayableKeys({ volume, settle }) {
         e.preventDefault();
         e.currentTarget.focus({ preventScroll: true });
         e.currentTarget.setPointerCapture(e.pointerId);
-        play(e.pointerId, note);
+        play(e.pointerId, note, e.target.hasAttribute("data-string"));
       }}
       onPointerMove={(e) => {
-        if (e.currentTarget.hasPointerCapture(e.pointerId))
-          play(
-            e.pointerId,
-            noteAt(document.elementFromPoint(e.clientX, e.clientY)),
-          );
+        if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+          const hit = document.elementFromPoint(e.clientX, e.clientY);
+          play(e.pointerId, noteAt(hit), !!hit?.hasAttribute("data-string"));
+        }
       }}
       onPointerUp={(e) => release(e.pointerId)}
       onLostPointerCapture={(e) => release(e.pointerId)}
@@ -167,6 +191,16 @@ export default function PlayableKeys({ volume, settle }) {
           />
         </pattern>
       </defs>
+      {[40, 45, 50, 55, 59, 64].map((note, i) => (
+        <polygon
+          key={"string" + i}
+          data-string={i}
+          data-note={note}
+          aria-label={"Guitar string " + (i + 1)}
+          points={`${44 + i * 9},435 ${53 + i * 9},435 ${47 + i * 9},576 ${38 + i * 9},576`}
+          className={held.includes(-note) ? "sounding" : ""}
+        />
+      ))}
       {allKeys.map(({ note, points }) => (
         <polygon
           key={note}

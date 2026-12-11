@@ -451,3 +451,53 @@ body:has(.studio-home) > div:last-of-type {
     top: 42%;
   }
 }
+.desk-target,
+.desk-dial {
+  position: absolute;
+  z-index: 3;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 12%;
+}
+.desk-target:active {
+  background: rgba(255, 218, 166, 0.13);
+}
+.desk-dial {
+  cursor: ns-resize;
+  touch-action: none;
+  border-radius: 50%;
+}
+.desk-dial i {
+  display: block;
+  position: absolute;
+  inset: 20%;
+  pointer-events: none;
+}
+.desk-dial i::before {
+  content: "";
+  display: block;
+  margin: auto;
+  width: 2px;
+  height: 28%;
+  background: #d1baa3;
+  border-radius: 2px;
+}
+.desk-lamp-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(to left, rgba(15, 11, 27, 0.62), transparent 90%);
+}
+@media (max-width: 700px) {
+  .studio-stage {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+  .studio-frame {
+    left: 0;
+    transform: translateY(-50%);
+  }
+}
