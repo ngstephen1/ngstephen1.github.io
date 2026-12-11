@@ -66,15 +66,6 @@ export default function StudioHome() {
   }, [camera, reduced, settled]);
 
   const [octave, setOctave] = useState(0);
-  useEffect(() => {
-    const stage = document.querySelector(".studio-stage");
-    const center = () => {
-      stage.scrollLeft = (stage.scrollWidth - stage.clientWidth) / 2;
-    };
-    center();
-    window.addEventListener("resize", center);
-    return () => window.removeEventListener("resize", center);
-  }, []);
   return (
     <section
       className="studio-home"

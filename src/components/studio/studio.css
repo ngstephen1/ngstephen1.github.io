@@ -18,7 +18,7 @@ body:has(.studio-home) > div:last-of-type {
 }
 .studio-stage {
   width: 100%;
-  height: clamp(420px, 48.6vw, 960px);
+  flex: 1;
   background: #211921;
   position: relative;
   overflow: hidden;
@@ -26,11 +26,11 @@ body:has(.studio-home) > div:last-of-type {
   container-type: size;
 }
 .studio-frame {
-  width: max(100cqw, 177.69cqh);
+  width: min(100cqw, 177.68cqh);
   aspect-ratio: 1672/941;
   position: absolute;
   left: 50%;
-  top: 47%;
+  top: 50%;
   transform: translate(-50%, -50%);
 }
 .studio-world {
@@ -332,11 +332,6 @@ body:has(.studio-home) > div:last-of-type {
   color: #ffd3ba;
   font-size: 14px;
 }
-@media (min-aspect-ratio: 2/1) {
-  .studio-frame {
-    top: 46%;
-  }
-}
 @media (max-width: 1050px) {
   .studio-console {
     flex-wrap: wrap;
@@ -351,13 +346,6 @@ body:has(.studio-home) > div:last-of-type {
   }
 }
 @media (max-width: 700px) {
-  .studio-stage {
-    height: clamp(380px, 54svh, 595px);
-  }
-  .studio-frame {
-    width: max(820px, 222cqw, 177.69cqh);
-    top: 46%;
-  }
   .studio-screen-content {
     max-width: calc(100vw - 32px);
   }
@@ -467,9 +455,7 @@ body:has(.studio-home) > div:last-of-type {
   .studio-mixer-panel {
     position: static;
   }
-  .studio-frame {
-    top: 42%;
-  }
+
 }
 .desk-target,
 .desk-dial {
@@ -511,13 +497,59 @@ body:has(.studio-home) > div:last-of-type {
   pointer-events: none;
   background: linear-gradient(to left, rgba(15, 11, 27, 0.62), transparent 90%);
 }
-@media (max-width: 700px) {
-  .studio-stage {
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
+
+body:has(.studio-home) {
+  height: 100dvh;
+  min-height: 0;
+}
+body:has(.studio-home) > main {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.studio-home {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+body:has(.studio-home) > div:last-of-type {
+  gap: 0.35rem;
+  padding-block: 0.5rem;
+}
+@media (max-height: 500px) {
+  body:has(.studio-home) > div:first-of-type {
+    padding-block: 0.25rem;
   }
+}
+@container (max-width: 715px) and (orientation: portrait) {
   .studio-frame {
-    left: 0;
-    transform: translateY(-50%);
+    top: auto;
+    bottom: 6%;
+    transform: translateX(-50%);
+    width: min(100cqw, 93cqh);
   }
+  .studio-screen {
+    left: 4%;
+    width: 92%;
+    top: calc(100% - 88cqh);
+    height: auto;
+    min-height: 9rem;
+    padding-block: 0.25rem;
+    border-radius: 12px;
+  }
+}
+@container (max-height: 390px) and (orientation: landscape) {
+  .studio-frame {
+    width: min(55cqw, 177.68cqh);
+    left: 28%;
+  }
+  .studio-screen {
+    left: 103%;
+    width: min(40vw, 480px);
+    height: auto;
+    max-height: 96cqh;
+    top: 50%;
+    transform: translateY(-50%);
+    border-radius: 12px;
+  }
+  .studio-screen-content { overflow-y: auto; max-height: 90cqh; }
 }
