@@ -47,6 +47,7 @@ body:has(.studio-home) > div:last-of-type {
   background: #211921 url("/studio/producer-desk-sunset.webp") center/100% 100%
     no-repeat;
 }
+.studio-window-leaves,
 .studio-sunset-window {
   position: absolute;
   inset: 0 auto auto 0;
@@ -55,14 +56,17 @@ body:has(.studio-home) > div:last-of-type {
   pointer-events: none;
   opacity: 0;
   transition: opacity .45s ease-out;
+}
+.studio-sunset-window {
   mask-image: linear-gradient(to left, transparent, black 2%), linear-gradient(to top, transparent, black 2%);
   mask-composite: intersect;
 }
+.studio-sunset-window[data-playing] ~ .studio-window-leaves,
 .studio-sunset-window[data-playing] {
   opacity: 1;
 }
 @media (prefers-reduced-motion: reduce) {
-  .studio-sunset-window { display: none; }
+  .studio-sunset-window, .studio-window-leaves { display: none; }
 }
 /* Subtract the photographed foreground so the sash passes behind the vine and sill. */
 .studio-window-glazing {
@@ -73,6 +77,14 @@ body:has(.studio-home) > div:last-of-type {
   mask-mode: alpha, luminance;
   mask-size: 100% 100%;
   mask-composite: subtract;
+}
+/* The moving blades sit in front of the glass. Reveal the narrow strip of
+   glass behind them as they move away from their photographed positions. */
+.studio-sunset-window[data-playing] ~ .studio-window-glazing {
+  mask-image: none;
+}
+.studio-sunset-window[data-playing] ~ .studio-window-glazing .studio-window-track {
+  mask: url("/studio/window-track-mask.png") center / 100% 100% no-repeat luminance;
 }
 .studio-window-track {
   position: absolute;
