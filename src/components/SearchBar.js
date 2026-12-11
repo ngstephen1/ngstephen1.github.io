@@ -1,31 +1,21 @@
 "use client";
 
 import Link from "next/link";
+import { searchDestinations as searches } from "@/data/searchDestinations";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 export default function SearchBar({ query }) {
-  const [search, setSearch] = useState("Search (Stee)gle");
+  const search = "Search (Stee)gle";
   const [showSearch, setShowSearch] = useState(false);
   const [tooltip, setTooltip] = useState(false);
   const [tooltip2, setTooltip2] = useState(false);
   const dropdownRef = useRef(null);
   const path = usePathname();
 
-  const searches = [
-    {
-      search: "work experience",
-      param: "work-experience",
-      aliases: ["experience"],
-    },
-    { search: "projects", param: "stephen-projects" },
-    { search: "life", param: "life" },
-    { search: "why hire me", param: "why-hire-a-stephen" },
-  ];
-
   useEffect(() => {
     setShowSearch(false);
-  }, [search, path]);
+  }, [path, query]);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -42,24 +32,12 @@ export default function SearchBar({ query }) {
 
   return (
     <div
-      className={`flex w-full flex-col items-center gap-y-6 font-ropaSans ${
-        path === "/" && "relative"
-      }`}
+      className="flex w-full flex-col items-center gap-y-6 font-ropaSans"
       style={{ zIndex: 80 }}
     >
-      {path === "/" && (
-        <h2 className="absolute -top-20 text-6xl text-white lg:-top-28 lg:text-7xl xl:text-8xl">
-          (Stee)gle
-        </h2>
-      )}
-
       <div
         ref={dropdownRef}
-        className={`absolute flex flex-col items-center bg-accent-color py-2 shadow-lg ${
-          path !== "/"
-            ? "left-0 top-6 w-full md:absolute md:left-48 md:w-2/5"
-            : "w-11/12 md:w-2/3 lg:w-2/5"
-        } ${showSearch ? "rounded-3xl" : "rounded-full"}`}
+        className={`absolute left-0 top-6 flex w-full flex-col items-center bg-accent-color py-2 shadow-lg md:left-48 md:w-2/5 ${showSearch ? "rounded-3xl" : "rounded-full"}`}
       >
         <div className="flex w-full items-center px-4">
           <div
@@ -144,35 +122,6 @@ export default function SearchBar({ query }) {
         )}
       </div>
 
-      {path === "/" && (
-        <>
-          <div
-            className={`w-full transition-all duration-300 ${
-              showSearch
-                ? "h-[13.75rem] md:h-[14.25rem] lg:h-[14.75rem]"
-                : "h-[6.25rem] md:h-[6.75rem] lg:h-[7.25rem]"
-            }`}
-          />
-          <div className="w-11/12 md:w-2/3 lg:w-2/5">
-            <div className="rounded-2xl border border-white/10 bg-white/[0.045] px-4 py-3 text-center shadow-[0_12px_36px_rgba(0,0,0,0.1)] backdrop-blur-[2px] md:px-5">
-              <p className="text-sm leading-6 text-white/85 md:text-[1.02rem] md:leading-7">
-                I&apos;m looking for{" "}
-                <span className="text-accent-text">
-                  new grad roles in 2027
-                </span>
-                . Top choices are{" "}
-                <span className="text-white">
-                  AI Engineer, Software Engineer, and Data Scientist/Engineer
-                </span>
-                .
-              </p>
-              <p className="mt-2 text-sm leading-6 text-white/85 md:text-[1.02rem] md:leading-7">
-                I also research how AI can listen and make music with people in real time.
-              </p>
-            </div>
-          </div>
-        </>
-      )}
     </div>
   );
 }

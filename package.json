@@ -14,9 +14,12 @@
     "deploy": "npm run build && gh-pages -d out"
   },
   "dependencies": {
+    "@react-three/fiber": "^9.8.2",
+    "motion": "^15.0.2",
     "next": "^15.5.9",
     "react": "^19.2.1",
-    "react-dom": "^19.2.1"
+    "react-dom": "^19.2.1",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",

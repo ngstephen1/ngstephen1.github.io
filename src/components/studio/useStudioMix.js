@@ -1,0 +1,224 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+
+export const tracks = ["Drums", "Bass", "Keys", "Guitar"];
+const initialChannels = () => tracks.map(() => true);
+// All four excerpts start on the same downbeat and share this tempo.
+const tempo = 70.8;
+
+export default function useStudioMix() {
+  const engine = useRef(null);
+  const [status, setStatus] = useState("paused");
+  const [channels, setChannels] = useState(initialChannels);
+  const [audibleChannels, setAudibleChannels] = useState(initialChannels);
+  const [volume, setVolumeState] = useState(0.52);
+  const settings = useRef({ volume: 0.52, channels: initialChannels() });
+  const active = useRef(true);
+
+  const stop = useCallback((session) => {
+    session.lightTimers.forEach(clearTimeout);
+    if (!session.sources.length) return;
+    session.offset =
+      (session.offset +
+        Math.max(0, session.ctx.currentTime - session.started)) %
+      session.duration;
+    session.sources.forEach((source) => {
+      source.stop();
+      source.disconnect();
+    });
+    session.sources = [];
+  }, []);
+
+  useEffect(() => {
+    active.current = true;
+    const leave = () => {
+      const session = engine.current;
+      if (!session) return;
+      session.revision++;
+      session.starting = false;
+      stop(session);
+      if (active.current) {
+        setAudibleChannels(settings.current.channels.slice());
+        setStatus("paused");
+      }
+    };
+    window.addEventListener("pagehide", leave);
+    return () => {
+      active.current = false;
+      window.removeEventListener("pagehide", leave);
+      const session = engine.current;
+      if (session) {
+        session.revision++;
+        session.abort.abort();
+        stop(session);
+        session.ctx.close().catch(() => {});
+        engine.current = null;
+      }
+    };
+  }, [stop]);
+
+  const togglePlayback = useCallback(async () => {
+    let session = engine.current;
+    let revision;
+    try {
+      if (!session) {
+        const Audio = window.AudioContext || window.webkitAudioContext;
+        const ctx = new Audio();
+        const master = ctx.createGain();
+        master.gain.value = 0;
+        const analyser = ctx.createAnalyser();
+        analyser.fftSize = 256;
+        master.connect(analyser);
+        analyser.connect(ctx.destination);
+        const gains = tracks.map(() => {
+          const gain = ctx.createGain();
+          gain.connect(master);
+          return gain;
+        });
+        session = {
+          ctx,
+          master,
+          gains,
+          sources: [],
+          buffers: null,
+          pending: null,
+          analyser,
+          spectrum: new Uint8Array(analyser.frequencyBinCount),
+          lightTimers: [],
+          offset: 0,
+          revision: 0,
+          abort: new AbortController(),
+          starting: false,
+        };
+        engine.current = session;
+      }
+      revision = ++session.revision;
+      if (session.sources.length || session.starting) {
+        session.starting = false;
+        stop(session);
+        setAudibleChannels(settings.current.channels.slice());
+        setStatus("paused");
+        return;
+      }
+      session.starting = true;
+      setStatus("loading");
+      await session.ctx.resume();
+      if (!session.buffers) {
+        session.pending ??= Promise.all(
+          tracks.map(async (name) => {
+            const response = await fetch(`/studio/${name.toLowerCase()}.mp3`, {
+              signal: session.abort.signal,
+            });
+            if (!response.ok) throw new Error("Unable to load the mix");
+            return session.ctx.decodeAudioData(await response.arrayBuffer());
+          }),
+        );
+        try {
+          session.buffers = await session.pending;
+        } catch (error) {
+          session.pending = null;
+          throw error;
+        }
+      }
+      if (!active.current || session.revision !== revision) return;
+      setAudibleChannels(settings.current.channels.slice());
+      session.duration = Math.min(
+        ...session.buffers.map((buffer) => buffer.duration),
+      );
+      session.started = session.ctx.currentTime + 0.025;
+      session.sources = session.buffers.map((buffer, index) => {
+        const source = session.ctx.createBufferSource();
+        source.buffer = buffer;
+        source.loop = true;
+        source.loopEnd = session.duration;
+        source.connect(session.gains[index]);
+        const gain = session.gains[index].gain;
+        gain.cancelScheduledValues(0);
+        gain.setValueAtTime(
+          Number(settings.current.channels[index]),
+          session.started,
+        );
+        source.start(session.started, session.offset);
+        return source;
+      });
+      session.master.gain.cancelScheduledValues(0);
+      session.master.gain.setValueAtTime(0, session.started);
+      session.master.gain.linearRampToValueAtTime(
+        settings.current.volume,
+        session.started + 0.09,
+      );
+      session.starting = false;
+      setStatus("playing");
+    } catch {
+      if (
+        active.current &&
+        engine.current === session &&
+        session?.revision === revision
+      ) {
+        if (session) session.starting = false;
+        setStatus("error");
+      }
+    }
+  }, [stop]);
+
+  const toggleChannel = useCallback((index) => {
+    const next = settings.current.channels.slice();
+    next[index] = !next[index];
+    settings.current.channels = next;
+    setChannels(next);
+    const session = engine.current;
+    if (!session?.sources.length) {
+      setAudibleChannels(next);
+      return;
+    }
+    const now = session.ctx.currentTime;
+    const beat = 60 / tempo;
+    const elapsed = Math.max(0, now - session.started + session.offset);
+    const when = now + ((beat - (elapsed % beat)) % beat);
+    const gain = session.gains[index].gain;
+    gain.cancelScheduledValues(now);
+    gain.setTargetAtTime(Number(next[index]), when, 0.012);
+    clearTimeout(session.lightTimers[index]);
+    session.lightTimers[index] = setTimeout(
+      () => {
+        if (!active.current) return;
+        setAudibleChannels((current) =>
+          current.map((value, i) => (i === index ? next[i] : value)),
+        );
+      },
+      (when - now) * 1000,
+    );
+  }, []);
+
+  const setVolume = useCallback((value) => {
+    const level = Math.max(0, Math.min(1, value));
+    settings.current.volume = level;
+    setVolumeState(level);
+    const session = engine.current;
+    if (session)
+      session.master.gain.setTargetAtTime(
+        level,
+        session.ctx.currentTime,
+        0.025,
+      );
+  }, []);
+
+  const bassEnergy = useCallback(() => {
+    const session = engine.current;
+    if (!session?.sources.length) return 0;
+    session.analyser.getByteFrequencyData(session.spectrum);
+    return (session.spectrum[0] + session.spectrum[1]) / 510;
+  }, []);
+
+  return {
+    status,
+    channels,
+    audibleChannels,
+    bassEnergy,
+    volume,
+    setVolume,
+    toggleChannel,
+    togglePlayback,
+  };
+}
