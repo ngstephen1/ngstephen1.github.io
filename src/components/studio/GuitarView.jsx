@@ -33,10 +33,12 @@ export function DeskGuitar({ notes, onPickup }) {
       onClick={onPickup}
     >
       {tuning.map((_, i) => {
-        const note = notes.find((n) => n.part === "guitar" && n.string === i);
+        const note = notes.findLast(
+          (n) => n.part === "guitar" && n.string === i,
+        );
         return (
           <i
-            key={i}
+            key={note?.role === "intro" ? note.id : i}
             aria-hidden="true"
             data-role={note?.role}
             style={{ "--string": i }}
@@ -132,6 +134,14 @@ function Frets({ frets, notes, onFret }) {
                 data-col={col}
                 aria-label={`${stringNames[row]}, ${f ? "fret " + f : "open"}, ${noteName(pitch + f)}`}
                 aria-pressed={frets[row] === f}
+                data-intro-fret={
+                  notes.some(
+                    (n) =>
+                      n.role === "intro" &&
+                      n.string === row &&
+                      n.pitch === pitch + f,
+                  ) || undefined
+                }
                 tabIndex={cursor[0] === row && cursor[1] === col ? 0 : -1}
                 onFocus={() => setCursor([row, col])}
                 onKeyDown={(e) => navigate(e, row, col)}
@@ -148,7 +158,9 @@ function Frets({ frets, notes, onFret }) {
 }
 
 function ReplyKeys({ notes, enabled }) {
-  const replies = notes.filter((n) => n.role === "reply" && n.part === "keys");
+  const replies = notes.filter(
+    (n) => n.part === "keys" && (n.role === "reply" || n.role === "intro"),
+  );
   const pitch = replies.at(-1)?.pitch;
   return (
     <div className="guitar-part-monitor">
@@ -158,7 +170,7 @@ function ReplyKeys({ notes, enabled }) {
             ? enabled
               ? "Pause for keys"
               : "Desk keys"
-            : `Keys answer · ${noteName(pitch)}`}
+            : `${replies.at(-1).role === "intro" ? "Desk keys" : "Keys answer"} · ${noteName(pitch)}`}
         </span>
         <div className="reply-keys" aria-hidden="true">
           {octaves.map((n) => (

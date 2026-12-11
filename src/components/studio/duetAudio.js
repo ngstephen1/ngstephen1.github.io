@@ -58,7 +58,7 @@ export class DuetAudio {
     body.connect(this.output);
   }
 
-  sound({ part, pitch, at, length, strength, role }, ended) {
+  sound({ part, pitch, at, length, strength, role, stopAt = Infinity }, ended) {
     const ctx = this.ctx,
       guitar = part === "guitar",
       bass = part === "bass";
@@ -103,7 +103,7 @@ export class DuetAudio {
     source.start(at);
     if (length != null) {
       gain.gain.setTargetAtTime(0, at + length, 0.048);
-      source.stop(at + length + 0.32);
+      source.stop(Math.min(at + length + 0.32, stopAt));
     } else if (guitar) {
       gain.gain.setTargetAtTime(
         0,
@@ -120,7 +120,7 @@ export class DuetAudio {
         gain.gain.setValueAtTime(at > now ? 0 : value, now);
       }
       gain.gain.setTargetAtTime(0, now, 0.014);
-      source.stop(now + 0.09);
+      source.stop(Math.min(now + 0.09, stopAt));
     };
   }
   dispose() {

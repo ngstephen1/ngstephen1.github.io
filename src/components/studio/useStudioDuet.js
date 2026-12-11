@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { StudioIntro } from "./studioIntro";
 import { DuetAudio } from "./duetAudio";
 import {
   answerPhrase,
@@ -31,19 +32,48 @@ class StudioDuet {
       enabled: this.enabled,
       chord: this.lastChord,
       error: this.error,
-      notes: [...this.notes.values()]
-        .filter((n) => n.visible)
-        .map((n) => n.display),
+      intro: this.intro?.soundState ?? null,
+      notes: [
+        ...(this.intro?.notes ?? []),
+        ...[...this.notes.values()]
+          .filter((n) => n.visible)
+          .map((n) => n.display),
+      ],
     };
   }
   publish() {
     this.changed?.(this.snapshot());
   }
 
-  activate() {
-    try {
+  getAudio() {
+    if (!this.audio) {
       const { ctx, eq } = this.getSession();
-      if (!this.audio) this.audio = new DuetAudio(ctx, eq[0]);
+      this.audio = new DuetAudio(ctx, eq[0]);
+    }
+    return this.audio;
+  }
+
+  startIntro() {
+    this.stopIntro();
+    this.intro = new StudioIntro(
+      () => this.getAudio(),
+      () => this.publish(),
+      () => this.stopIntro(),
+    );
+    this.intro.start();
+  }
+
+  stopIntro() {
+    if (!this.intro) return;
+    this.intro.stop();
+    this.intro = null;
+    this.publish();
+  }
+
+  activate() {
+    this.stopIntro();
+    try {
+      const { ctx } = this.getAudio();
       if (ctx.state !== "running")
         ctx.resume().catch(() => {
           this.error = "Audio could not start. Try playing a note again.";
@@ -176,6 +206,7 @@ class StudioDuet {
     this.waitForSpace();
   }
   damp() {
+    this.stopIntro();
     if (!this.audio) return;
     for (const [id, entry] of this.notes)
       if (entry.display.part === "guitar") this.release(id);
@@ -244,6 +275,7 @@ class StudioDuet {
   }
 
   toggle() {
+    this.stopIntro();
     this.enabled = !this.enabled;
     clearTimeout(this.answerTimer);
     clearTimeout(this.bassTimer);
@@ -254,6 +286,7 @@ class StudioDuet {
     this.publish();
   }
   silence() {
+    this.stopIntro();
     clearTimeout(this.answerTimer);
     clearTimeout(this.bassTimer);
     this.bassTimer = null;
@@ -271,8 +304,14 @@ export default function useStudioDuet(mix) {
   useEffect(() => {
     duet.changed = setState;
     const silence = () => duet.silence();
+    let awaitingFirstView = document.hidden;
+    if (!awaitingFirstView) duet.startIntro();
     const hidden = () => {
       if (document.hidden) silence();
+      else if (awaitingFirstView) {
+        awaitingFirstView = false;
+        duet.startIntro();
+      }
     };
     window.addEventListener("blur", silence);
     window.addEventListener("pagehide", silence);
@@ -287,5 +326,8 @@ export default function useStudioDuet(mix) {
       duet.audio = null;
     };
   }, [duet]);
+  useEffect(() => {
+    if (mix.status !== "paused") duet.stopIntro();
+  }, [duet, mix.status]);
   return [duet, state];
 }

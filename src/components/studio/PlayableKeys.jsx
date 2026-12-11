@@ -27,9 +27,18 @@ for (let i = 0; i < 20; i++) {
 }
 const keyMap = "awsedftgyhujkolp";
 const allKeys = [...keys, ...sharps];
+const keyClasses = {
+  player: "sounding",
+  reply: "answering",
+  intro: "sounding intro-key",
+};
 
 export default function PlayableKeys({ duet, notes, settle, octave }) {
-  const active = notes.filter((note) => note.part === "keys");
+  const pressed = new Map();
+  for (const n of notes) {
+    if (n.part === "keys")
+      pressed.set(n.keyNote ?? fitPitch(n.pitch, 48, 81), keyClasses[n.role]);
+  }
   function play(id, note) {
     if (note == null) {
       duet.keyUp(id);
@@ -95,16 +104,7 @@ export default function PlayableKeys({ duet, notes, settle, octave }) {
           key={note}
           points={points}
           data-note={note}
-          className={
-            active.some((n) => n.keyNote === note)
-              ? "sounding"
-              : active.some(
-                    (n) =>
-                      n.role === "reply" && fitPitch(n.pitch, 48, 81) === note,
-                  )
-                ? "answering"
-                : ""
-          }
+          className={pressed.get(note) ?? ""}
         />
       ))}
     </svg>

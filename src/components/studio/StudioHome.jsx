@@ -29,6 +29,8 @@ export default function StudioHome() {
   const mix = useStudioMix();
   const [duet, duetState] = useStudioDuet(mix);
   const [holdingGuitar, setHoldingGuitar] = useState(false);
+  const audibleNotes =
+    duetState.intro && duetState.intro !== "playing" ? [] : duetState.notes;
   const reduced = useReducedMotion();
   const camera = useAnimationControls();
   const [ready, setReady] = useState(false);
@@ -64,7 +66,8 @@ export default function StudioHome() {
     try {
       sessionStorage.setItem("steegle-studio-seen", "1");
     } catch {}
-    camera.set({ scale: 1.48 });
+    // Keep both instruments in frame for the first downbeat.
+    camera.set({ scale: 1.045 });
     camera.start({
       scale: 1,
       transition: { duration: 1.45, ease: [0.19, 1, 0.22, 1] },
@@ -86,7 +89,7 @@ export default function StudioHome() {
               <SceneFallback>
                 <StudioScene
                   mix={mix}
-                  performing={duetState.notes.length > 0}
+                  performing={audibleNotes.length > 0}
                   reduced={reduced}
                   onReady={onReady}
                 />
@@ -96,7 +99,7 @@ export default function StudioHome() {
               mix={mix}
               octave={octave}
               setOctave={setOctave}
-              performanceNote={duetState.notes.at(-1)}
+              performanceNote={audibleNotes.at(-1)}
             />
             <PlayableKeys
               octave={octave}
@@ -108,6 +111,7 @@ export default function StudioHome() {
               notes={duetState.notes}
               onPickup={() => {
                 settle();
+                duet.intro?.enableSound();
                 setHoldingGuitar(true);
               }}
             />
@@ -124,9 +128,41 @@ export default function StudioHome() {
                 alt=""
               />
             </Link>
-            <StudioSearch settle={settle} />
+            <StudioSearch
+              settle={() => {
+                settle();
+                duet.stopIntro();
+              }}
+            />
           </motion.div>
         </div>
+        {duetState.intro && (
+          <div
+            className="studio-intro-controls"
+            role="group"
+            aria-label="Last Christmas intro"
+          >
+            <span>Last Christmas</span>
+            {duetState.intro === "silent" && (
+              <button
+                type="button"
+                onClick={() => duet.intro?.enableSound()}
+                aria-label="Enable intro sound"
+              >
+                Sound on
+              </button>
+            )}
+            <button
+              type="button"
+              className="studio-intro-stop"
+              aria-label="Stop intro"
+              title="Stop intro"
+              onClick={() => duet.stopIntro()}
+            >
+              ×
+            </button>
+          </div>
+        )}
         <DuetSwitch enabled={duetState.enabled} onClick={() => duet.toggle()} />
         <div className="studio-scene-caption" aria-hidden="true">
           Stephen’s <span>studio</span>
