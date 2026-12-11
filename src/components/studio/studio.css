@@ -553,3 +553,29 @@ body:has(.studio-home) > div:last-of-type {
   }
   .studio-screen-content { overflow-y: auto; max-height: 90cqh; }
 }
+
+.studio-notebook-cover {
+  position: absolute;
+  z-index: 3;
+  left: 5%;
+  top: 75%;
+  width: 21%;
+  height: 15%;
+  clip-path: polygon(26% 0, 100% 0, 78% 100%, 0 100%);
+}
+.studio-notebook-cover:is(:hover,:focus-visible) {
+  background: #f6d7a824;
+}
+.studio-notebook-link {
+  position: absolute;
+  right: 12px;
+  top: 6px;
+  z-index: 4;
+  padding: 4px 9px;
+  border-radius: 5px;
+  background: #211921;
+  color: #fff5ea;
+}
+@container (min-width: 716px) and (min-height: 391px) {
+  .studio-notebook-link { display: none; }
+}

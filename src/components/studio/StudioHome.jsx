@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import dynamic from "next/dynamic";
 import { motion, useAnimationControls, useReducedMotion } from "motion/react";
 import { Component, useCallback, useEffect, useState } from "react";
@@ -88,9 +89,11 @@ export default function StudioHome() {
               volume={mix.volume}
               settle={settle}
             />
+            <Link href="/notebook" className="studio-notebook-cover" aria-label="Open the architecture notebook" title="Open notebook" />
             <StudioSearch settle={settle} />
           </motion.div>
         </div>
+        <Link className="studio-notebook-link" href="/notebook">Notebook ↗</Link>
         <div className="studio-scene-caption" aria-hidden="true">
           <i /> Stephen’s studio
         </div>
