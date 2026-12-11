@@ -20,7 +20,8 @@ const catalogue = [
 
 export default function useStudioMix() {
   const [songs, setSongs] = useState(catalogue);
-  const [spotifyRequested, setSpotifyRequested] = useState(false);
+  const pendingSpotify = useRef(null);
+  const [spotifyRetry, setSpotifyRetry] = useState(0);
   useLayoutEffect(() => {
     const order = [...catalogue];
     // The speaker opens with Anson Seabra. Shuffle only the remaining tracks.
@@ -43,6 +44,15 @@ export default function useStudioMix() {
   const [songIndex, setSongIndex] = useState(0);
   const spotifyController = useRef(null);
   const [status, setStatus] = useState("paused");
+  useEffect(() => {
+    if (status !== "loading" || !songs[songIndex].spotify) return;
+    const timeout = setTimeout(() => {
+      pendingSpotify.current = null;
+      spotifyController.current?.pause();
+      setStatus("error");
+    }, 12000);
+    return () => clearTimeout(timeout);
+  }, [status, songs, songIndex]);
   const [channels, setChannels] = useState(initialChannels);
   const [audibleChannels, setAudibleChannels] = useState(initialChannels);
   const [volume, setVolumeState] = useState(initialStudioVolume);
@@ -99,6 +109,7 @@ export default function useStudioMix() {
   useEffect(() => {
     active.current = true;
     const leave = () => {
+      pendingSpotify.current = null;
       spotifyController.current?.pause();
       const session = engine.current;
       if (!session) return;
@@ -199,12 +210,18 @@ export default function useStudioMix() {
       }
       const song = songs[selection.current];
       let session = engine.current;
-      setSpotifyRequested(Boolean(song.spotify));
+      if (skip || !song.spotify) pendingSpotify.current = null;
       if (song.spotify) {
-        if (!skip && spotifyController.current) {
-          spotifyController.current.togglePlay();
+        const player = !skip && spotifyController.current;
+        if (!skip && (pendingSpotify.current === song.spotify || status === "playing")) {
+          pendingSpotify.current = null;
+          if (player) player.pause();
+          setStatus("paused");
           return;
         }
+        pendingSpotify.current = song.spotify;
+        if (!skip && status === "error") setSpotifyRetry(n => n + 1);
+        else if (player) player.resume();
         if (session) {
           session.revision++;
           session.starting = false;
@@ -300,7 +317,7 @@ export default function useStudioMix() {
         }
       }
     },
-    [stop, getSession, songs],
+    [stop, getSession, songs, status],
   );
 
   const toggleChannel = useCallback((index) => {
@@ -358,6 +375,7 @@ export default function useStudioMix() {
     const elapsed = session.sources.length ? Math.max(0, session.ctx.currentTime - session.started) : 0;
     return { position: (session.offset + elapsed) % session.duration, duration: session.duration };
   }, []);
+  const togglePlayback = useCallback(() => play(), [play]);
   return {
     status,
     channels,
@@ -376,7 +394,8 @@ export default function useStudioMix() {
     songIndex,
     playbackTime,
     seek: (position) => play(0, position),
-    spotifyRequested,
+    pendingSpotify,
+    spotifyRetry,
     spotifyController,
     setSpotifyStatus: setStatus,
     selectSong: (index) => play(index - selection.current),
@@ -388,6 +407,6 @@ export default function useStudioMix() {
     },
     song: songs[songIndex].title,
     skipSong: play,
-    togglePlayback: () => play(),
+    togglePlayback,
   };
 }

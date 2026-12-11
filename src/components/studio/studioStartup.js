@@ -131,7 +131,14 @@ export function listenBeforeHydration(AudioEngine, bindGuitar, locateString, con
     damp: silence,
     onBodyTap: () => { guitar.openGuitarWhenReady = true; },
   });
+  let speakerRequested = false;
   const options = { signal: startup.signal };
+  window.addEventListener("click", (event) => {
+    const cabinet = event.target.closest?.(".monitor-left button");
+    if (!cabinet || !studio.contains(cabinet)) return;
+    event.stopPropagation();
+    speakerRequested = !speakerRequested;
+  }, { ...options, capture: true });
   bed.addEventListener("pointerdown", press, options);
   bed.addEventListener("click", click, options);
   window.addEventListener("blur", silence, options);
@@ -144,5 +151,6 @@ export function listenBeforeHydration(AudioEngine, bindGuitar, locateString, con
     delete studio.takeInstruments;
     liveDuet = duet;
     if (audio) duet.adoptInstruments({ ctx, master }, audio, ringing.values());
+    return speakerRequested;
   };
 }

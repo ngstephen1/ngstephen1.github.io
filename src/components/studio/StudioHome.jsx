@@ -29,8 +29,8 @@ export default function StudioHome() {
   const mix = useStudioMix();
   const [duet, duetState] = useStudioDuet(mix);
   useLayoutEffect(() => {
-    studio.current.takeInstruments?.(duet);
-  }, [duet]);
+    if (studio.current.takeInstruments?.(duet)) mix.togglePlayback();
+  }, [duet, mix.togglePlayback]);
   const [holdingGuitar, setHoldingGuitar] = useState(false);
   const [guitarFingering, setGuitarFingering] = useState(null);
   const reduced = useReducedMotion();
@@ -186,7 +186,7 @@ export default function StudioHome() {
       )}
       {mix.status === "error" && (
         <p className="studio-error" role="alert">
-          Playback failed. Tap the headphones to retry.
+          Playback could not start. Tap the speaker to retry.
         </p>
       )}
     </section>

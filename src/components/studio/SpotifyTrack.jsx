@@ -18,7 +18,7 @@ function loadPlayer() {
   return api;
 }
 
-export default function SpotifyTrack({ id, controller, onStatus }) {
+export default function SpotifyTrack({ id, controller, pending, onStatus }) {
   const container = useRef(null);
   useEffect(() => {
     let disposed = false;
@@ -32,21 +32,28 @@ export default function SpotifyTrack({ id, controller, onStatus }) {
         // A first speaker click can arrive while the controls dialog is closed.
         const frame = container.current.querySelector("iframe");
         if (frame) frame.loading = "eager";
-        controller.current = player = next;
+        player = next;
         next.addListener("ready", () => {
-          if (!disposed) { onStatus("paused"); next.play(); }
+          if (disposed) return;
+          controller.current = next;
+          if (pending.current === id) next.play();
         });
         next.addListener("playback_update", ({ data }) => {
-          if (!disposed) onStatus(data.isPaused ? "paused" : "playing");
+          if (disposed || data.isBuffering) return;
+          if (pending.current === id) {
+            if (data.isPaused || !(data.position > 0)) return;
+            pending.current = null;
+          }
+          onStatus(data.isPaused ? "paused" : "playing");
         });
       });
-    }).catch(() => { if (!disposed) onStatus("paused"); });
+    }).catch(() => { if (!disposed && pending.current === id) { pending.current = null; onStatus("error"); } });
     return () => {
       disposed = true;
       if (controller.current === player) controller.current = null;
       player?.destroy();
     };
-  }, [id, controller, onStatus]);
+  }, [id, controller, pending, onStatus]);
   return <div>
     <div ref={container} />
     <a className="underline" href={`https://open.spotify.com/track/${id}`} target="_blank" rel="noreferrer">Listen on Spotify ↗</a>
