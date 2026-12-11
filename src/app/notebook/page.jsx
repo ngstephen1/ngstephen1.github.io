@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import "./notebook.css";
 
-const photo = "/notebook/architect_amy.JPG";
+const photo = "/studio/architect_amy.JPG";
 const clamp = (n, max) => Math.min(max, Math.max(-max, n));
 
 function Miniature({ active }) {

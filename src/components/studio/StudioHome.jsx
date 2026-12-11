@@ -89,11 +89,12 @@ export default function StudioHome() {
               volume={mix.volume}
               settle={settle}
             />
-            <Link href="/notebook" className="studio-notebook-cover" aria-label="Open the architecture notebook" title="Open notebook" />
+            <Link href="/notebook" className="studio-miniature" aria-label="Explore the architectural miniature" title="Architecture notebook">
+              <img src="/studio/architecture-miniature.png" width="240" height="240" alt="" />
+            </Link>
             <StudioSearch settle={settle} />
           </motion.div>
         </div>
-        <Link className="studio-notebook-link" href="/notebook">Notebook ↗</Link>
         <div className="studio-scene-caption" aria-hidden="true">
           <i /> Stephen’s studio
         </div>
