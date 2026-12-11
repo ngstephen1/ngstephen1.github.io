@@ -393,3 +393,9 @@ body:has(.studio-home) > div:last-of-type {
 .speaker-transport button,.speaker-outputs button {flex:1;min-height:40px;border:1px solid #61534b;border-radius:6px;background:linear-gradient(#49403b,#302b2a);}
 .speaker-deck label {margin:14px 0;}
 .speaker-deck input {min-width:0;flex:1;accent-color:#d8ae7e;}
+
+.speaker-remote {width:min(440px,94vw);max-height:92dvh;overflow:auto;}
+.speaker-playlist {flex-direction:column;align-items:stretch !important;}
+.speaker-playlist select {width:100%;padding:.55rem;color:#fff4e7;background:#382f2c;border:1px solid #806e60;border-radius:6px;}
+.speaker-video iframe {width:100%;height:auto;min-height:200px;aspect-ratio:16/9;border:0;border-radius:6px;}
+.speaker-video a {display:inline-block;color:#e4c5a4;text-decoration:underline;margin:.4rem 0 .8rem;}

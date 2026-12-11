@@ -7,16 +7,23 @@ import { initialStudioVolume } from "./studioStartup";
 
 export const tracks = ["Drums", "Bass", "Keys", "Guitar"];
 const initialChannels = () => tracks.map(() => true);
-// All four excerpts start on the same downbeat and share this tempo.
+// Studio mixes use synchronized stems. Released recordings use their official players.
 const songs = [
-  { title: "Kintsugi Hearts Dream", directory: "/studio", tempo: 70.8 },
+  { title: "Kintsugi Hearts Dream", artist: "Stephen Nguyen", video: "RwH7jThYDWw" },
   { title: "After Hours", directory: "/studio/after-hours", tempo: 84 },
+  { title: "If December Never Ends", artist: "Anson Seabra", video: "3m9H7qKXxio" },
+  { title: "back to friends", artist: "sombr", video: "c8zq4kAn_O0" },
+  { title: "Last Christmas", artist: "Wham!", video: "E8gmARGvPlI" },
+  { title: "All I Want for Christmas Is You", artist: "Mariah Carey", video: "yXQViqx6GMY" },
+  { title: "Santa Tell Me", artist: "Ariana Grande", video: "nlR0MkrRklg" },
+  { title: "Kintsugi Hearts Dream (studio stems)", directory: "/studio", tempo: 70.8 },
 ];
 
 export default function useStudioMix() {
   const engine = useRef(null);
   const selection = useRef(0);
   const [songIndex, setSongIndex] = useState(0);
+  const [videoOpen, setVideoOpen] = useState(false);
   const [status, setStatus] = useState("paused");
   const [channels, setChannels] = useState(initialChannels);
   const [audibleChannels, setAudibleChannels] = useState(initialChannels);
@@ -173,6 +180,18 @@ export default function useStudioMix() {
       }
       const song = songs[selection.current];
       let session = engine.current;
+      if (song.video) {
+        if (session) {
+          session.revision++;
+          session.starting = false;
+          stop(session);
+          session.offset = 0;
+        }
+        setVideoOpen(true);
+        setStatus("video");
+        return;
+      }
+      setVideoOpen(false);
       let revision;
       try {
         session = getSession();
@@ -318,6 +337,20 @@ export default function useStudioMix() {
     volume,
     setVolume,
     toggleChannel,
+    songs,
+    songIndex,
+    video: videoOpen ? songs[songIndex].video : null,
+    closeVideo: () => {
+      setVideoOpen(false);
+      if (songs[selection.current].video) setStatus("paused");
+    },
+    selectSong: (index) => play(index - selection.current),
+    playStems: () => {
+      if (songs[selection.current].video) {
+        const stems = songs.findIndex((song) => song.directory === "/studio");
+        play(stems - selection.current);
+      } else if (status === "paused") play();
+    },
     song: songs[songIndex].title,
     skipSong: play,
     togglePlayback: () => play(),

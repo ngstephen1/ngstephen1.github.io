@@ -148,7 +148,7 @@ export default function DeskControls({
             tracks.forEach((_, j) => {
               if (mix.channels[j] !== (solo || j === i)) mix.toggleChannel(j);
             });
-            if (mix.status === "paused") mix.togglePlayback();
+            mix.playStems();
           },
           mix.channels[i] && mix.channels.filter(Boolean).length === 1,
         ),
