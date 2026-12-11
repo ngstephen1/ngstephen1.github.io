@@ -60,7 +60,10 @@ export default function StudioSearch({ settle }) {
               title="Studio playback"
               onClick={(e) => {
                 e.preventDefault();
-                document.getElementById("studio-listen")?.focus();
+                const control = document.getElementById("studio-listen");
+                const details = control?.closest("details");
+                if (details) details.open = true;
+                control?.focus();
               }}
             >
               <Image

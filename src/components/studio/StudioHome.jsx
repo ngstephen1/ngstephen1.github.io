@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { motion, useAnimationControls, useReducedMotion } from "motion/react";
 import { Component, useCallback, useEffect, useState } from "react";
+import PlayableKeys from "./PlayableKeys";
 import StudioSearch from "./StudioSearch";
 import useStudioMix, { tracks } from "./useStudioMix";
 import "./studio.css";
@@ -112,6 +113,7 @@ export default function StudioHome() {
                 <StudioScene mix={mix} reduced={reduced} onReady={onReady} />
               </SceneFallback>
             )}
+            <PlayableKeys volume={mix.volume} settle={settle} />
             <StudioSearch settle={settle} />
           </motion.div>
         </div>
@@ -129,50 +131,59 @@ export default function StudioHome() {
             <h2>Kintsugi Hearts Dream</h2>
           </div>
         </div>
-        <div className="studio-transport">
-          <button
-            className="studio-listen"
-            id="studio-listen"
-            type="button"
-            onClick={mix.togglePlayback}
-            aria-pressed={playing}
-          >
-            <Headphones pause={playing} />
-            {buttonText}
-          </button>
-          <label className="studio-volume">
-            Volume
-            <input
-              type="range"
-              aria-label="Studio volume"
-              min="0"
-              max="100"
-              value={Math.round(mix.volume * 100)}
-              onChange={(e) => mix.setVolume(Number(e.target.value) / 100)}
-            />
-          </label>
-        </div>
-        <div
-          className="studio-channels"
-          role="group"
-          aria-label="Instrument layers"
-        >
-          <p className="studio-overline">Mix the stems</p>
-          <div>
-            {tracks.map((track, i) => (
+        <p className="studio-play-hint">
+          Play the piano keys. Hold several for a chord, or slide across them.{" "}
+          <span>Focus the piano to play with A–P.</span>
+        </p>
+        <details className="studio-mixer-details">
+          <summary>Mixer controls</summary>
+          <div className="studio-mixer-panel">
+            <div className="studio-transport">
               <button
+                className="studio-listen"
+                id="studio-listen"
                 type="button"
-                key={track}
-                data-channel={i}
-                aria-pressed={mix.channels[i]}
-                onClick={() => mix.toggleChannel(i)}
+                onClick={mix.togglePlayback}
+                aria-pressed={playing}
               >
-                <i aria-hidden="true" />
-                {track}
+                <Headphones pause={playing} />
+                {buttonText}
               </button>
-            ))}
+              <label className="studio-volume">
+                Volume
+                <input
+                  type="range"
+                  aria-label="Studio volume"
+                  min="0"
+                  max="100"
+                  value={Math.round(mix.volume * 100)}
+                  onChange={(e) => mix.setVolume(Number(e.target.value) / 100)}
+                />
+              </label>
+            </div>
+            <div
+              className="studio-channels"
+              role="group"
+              aria-label="Instrument layers"
+            >
+              <p className="studio-overline">Mix the stems</p>
+              <div>
+                {tracks.map((track, i) => (
+                  <button
+                    type="button"
+                    key={track}
+                    data-channel={i}
+                    aria-pressed={mix.channels[i]}
+                    onClick={() => mix.toggleChannel(i)}
+                  >
+                    <i aria-hidden="true" />
+                    {track}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
-        </div>
+        </details>
         {mix.status === "error" && (
           <p className="studio-error" role="alert">
             The mix couldn’t load. Try playback again.

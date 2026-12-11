@@ -385,3 +385,69 @@ body:has(.studio-home) > div:last-of-type {
     padding: 16px 18px 21px;
   }
 }
+
+.studio-keybed {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+  outline: none;
+}
+.studio-keybed polygon {
+  pointer-events: all;
+  fill: transparent;
+  touch-action: none;
+  cursor: pointer;
+}
+.studio-keybed:focus-visible polygon {
+  stroke: #e2bc8f;
+  stroke-width: 0.65px;
+}
+.studio-keybed polygon.sounding {
+  fill: url(#pressed-key-surface);
+  filter: brightness(0.8);
+}
+.studio-play-hint {
+  font-size: 16px;
+  color: var(--studio-ink);
+  line-height: 1.4;
+}
+.studio-play-hint span {
+  display: block;
+  font-size: 14px;
+  color: var(--studio-muted);
+}
+.studio-mixer-details {
+  position: relative;
+}
+.studio-mixer-details summary {
+  cursor: pointer;
+  color: var(--studio-muted);
+  padding: 9px 0;
+}
+.studio-mixer-panel {
+  position: absolute;
+  z-index: 5;
+  bottom: 100%;
+  right: 0;
+  padding: 18px;
+  border-radius: 12px;
+  background: #261f28;
+  border: 1px solid #66515e;
+}
+.studio-mixer-panel .studio-channels {
+  margin-top: 14px;
+}
+@media (max-width: 700px) {
+  .studio-mixer-details {
+    width: 100%;
+  }
+  .studio-mixer-panel {
+    position: static;
+  }
+  .studio-frame {
+    top: 42%;
+  }
+}
