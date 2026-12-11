@@ -35,7 +35,7 @@ export default function Footer() {
 
       <div className="border border-1 border-accent-text" />
 
-      <div className="flex w-full flex-row justify-between px-4">
+      <div className="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4">
         <div className="flex flex-row gap-x-6">
           <Link
             href="https://www.linkedin.com/in/nguyenpn1/"
@@ -49,7 +49,11 @@ export default function Footer() {
           </div>
         </div>
 
-        {path === "/" && <div>Credit: Rumeza</div>}
+        {path === "/" && (
+          <Link href="/about" className="hover:underline">
+            I research AI and play guitar.
+          </Link>
+        )}
 
         {path === "/search" && (
           <Link
