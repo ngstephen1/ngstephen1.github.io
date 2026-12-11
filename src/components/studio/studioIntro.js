@@ -76,15 +76,15 @@ const changes = [
   ...new Set([duration, ...score.flatMap((n) => [n.start, n.end])]),
 ].sort((a, b) => a - b);
 
-// The performance clock advances even on browsers that require a gesture for
-// Web Audio. Unlocking audio joins the current bar; it never queues a late intro.
+// Audio and instrument motion share the Web Audio clock. The first beat waits
+// for a running context, including when the browser requires a visitor gesture.
 export class StudioIntro {
   constructor(getAudio, changed, finish) {
     this.getAudio = getAudio;
     this.changed = changed;
     this.finish = finish;
     this.notes = [];
-    this.soundState = "silent";
+    this.soundState = "waiting";
     this.releases = new Set();
     this.syncSound = this.syncSound.bind(this);
   }
@@ -93,33 +93,17 @@ export class StudioIntro {
     try {
       this.audio = this.getAudio();
     } catch {
-      this.soundState = "unavailable";
+      this.finish();
+      return;
     }
-    // Give the desk a painted frame after its WebGL setup. Start the score and
-    // its ten-second deadline together so the first visible key gets a full beat.
-    this.frame = requestAnimationFrame(() => {
-      this.frame = requestAnimationFrame(() => {
-        this.origin = performance.now();
-        this.displayScore = score.map((n, index) => ({
-          ...n,
-          id: "intro-" + index,
-          role: "intro",
-          born: this.origin + n.start * 1000,
-        }));
-        this.tick();
-        this.audio?.ctx.addEventListener("statechange", this.syncSound);
-        this.enableSound();
-      });
-    });
-  }
-
-  elapsed() {
-    return (performance.now() - this.origin) / 1000;
+    this.audio.ctx.addEventListener("statechange", this.syncSound);
+    this.changed();
+    this.enableSound();
   }
 
   tick() {
-    if (this.closed) return;
-    const elapsed = this.elapsed();
+    if (this.closed || this.soundState !== "playing") return;
+    const elapsed = this.audio.ctx.currentTime - this.origin;
     if (elapsed >= duration) {
       this.finish();
       return;
@@ -142,50 +126,55 @@ export class StudioIntro {
   }
 
   syncSound() {
-    if (this.closed || this.origin == null) return;
+    if (this.closed) return;
     const { ctx } = this.audio;
-    const elapsed = this.elapsed();
-    if (elapsed >= duration) {
+    if (ctx.state === "closed") {
       this.finish();
       return;
     }
     if (ctx.state !== "running") {
-      this.stopVoices();
-      this.soundState = "silent";
+      clearTimeout(this.timer);
+      this.soundState = "waiting";
+      this.notes = [];
       this.changed();
       return;
     }
     if (this.soundState === "playing") return;
     this.soundState = "playing";
-    const origin = ctx.currentTime - elapsed;
+    if (this.origin == null) this.schedule();
+    const wallOrigin = performance.now() + (this.origin - ctx.currentTime) * 1000;
+    this.displayScore = score.map((n, index) => ({
+      ...n,
+      id: "intro-" + index,
+      role: "intro",
+      born: wallOrigin + n.start * 1000,
+    }));
+    this.tick();
+  }
+
+  schedule() {
+    // Leave one short lead-in so both sound sources attack on the same sample.
+    this.origin = this.audio.ctx.currentTime + 0.04;
     for (const n of score) {
-      const start = Math.max(elapsed, n.start);
-      if (n.end - start < 0.012) continue;
       const release = this.audio.sound(
         {
           ...n,
           role: "intro",
-          at: origin + start,
-          length: n.end - start,
-          stopAt: origin + duration,
+          at: this.origin + n.start,
+          length: n.end - n.start,
+          stopAt: this.origin + duration,
         },
         () => this.releases.delete(release),
       );
       this.releases.add(release);
     }
-    this.changed();
-  }
-
-  stopVoices() {
-    for (const release of this.releases) release();
-    this.releases.clear();
   }
 
   stop() {
     this.closed = true;
-    cancelAnimationFrame(this.frame);
     clearTimeout(this.timer);
     this.audio?.ctx.removeEventListener("statechange", this.syncSound);
-    this.stopVoices();
+    for (const release of this.releases) release();
+    this.releases.clear();
   }
 }

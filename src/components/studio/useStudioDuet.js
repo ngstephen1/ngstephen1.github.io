@@ -303,23 +303,31 @@ export default function useStudioDuet(mix) {
   const [state, setState] = useState(() => duet.snapshot());
   useEffect(() => {
     duet.changed = setState;
-    const silence = () => duet.silence();
-    let awaitingFirstView = document.hidden;
-    if (!awaitingFirstView) duet.startIntro();
-    const hidden = () => {
-      if (document.hidden) silence();
-      else if (awaitingFirstView) {
-        awaitingFirstView = false;
-        duet.startIntro();
-      }
+    let awaitingIntro = true;
+    const startIfVisible = () => {
+      if (!awaitingIntro || document.hidden) return;
+      awaitingIntro = false;
+      duet.startIntro();
     };
+    const silence = () => {
+      // A background tab can return to its first downbeat if it never sounded.
+      if (duet.intro && duet.intro.origin == null) awaitingIntro = true;
+      duet.silence();
+    };
+    const visibilityChanged = () => {
+      if (document.hidden) silence();
+      else startIfVisible();
+    };
+    startIfVisible();
+    window.addEventListener("focus", startIfVisible);
     window.addEventListener("blur", silence);
     window.addEventListener("pagehide", silence);
-    document.addEventListener("visibilitychange", hidden);
+    document.addEventListener("visibilitychange", visibilityChanged);
     return () => {
+      window.removeEventListener("focus", startIfVisible);
       window.removeEventListener("blur", silence);
       window.removeEventListener("pagehide", silence);
-      document.removeEventListener("visibilitychange", hidden);
+      document.removeEventListener("visibilitychange", visibilityChanged);
       duet.changed = null;
       duet.silence();
       duet.audio?.dispose();

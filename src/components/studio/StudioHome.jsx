@@ -28,8 +28,6 @@ export default function StudioHome() {
   const mix = useStudioMix();
   const [duet, duetState] = useStudioDuet(mix);
   const [holdingGuitar, setHoldingGuitar] = useState(false);
-  const audibleNotes =
-    duetState.intro && duetState.intro !== "playing" ? [] : duetState.notes;
   const reduced = useReducedMotion();
   const camera = useAnimationControls();
   const [ready, setReady] = useState(false);
@@ -80,7 +78,17 @@ export default function StudioHome() {
       data-studio-renderer={ready ? "ready" : "poster"}
       aria-label="Stephen’s producer studio"
     >
-      <div className="studio-stage">
+      <div
+        className="studio-stage"
+        onClick={(event) => {
+          // A tap on the room can unlock sound. Equipment and navigation
+          // handle their own gestures, including taking over the instruments.
+          const control = event.target.closest(
+            'button, a, input, dialog, [role="slider"], [data-note]',
+          );
+          if (!control) duet.intro?.enableSound();
+        }}
+      >
         <div className="studio-frame">
           <motion.div className="studio-world" animate={camera}>
             <div className="studio-photo" aria-hidden="true" />
@@ -88,7 +96,7 @@ export default function StudioHome() {
               <SceneFallback>
                 <StudioScene
                   mix={mix}
-                  performing={audibleNotes.length > 0}
+                  performing={duetState.notes.length > 0}
                   reduced={reduced}
                   onReady={onReady}
                 />
@@ -98,7 +106,7 @@ export default function StudioHome() {
               mix={mix}
               octave={octave}
               setOctave={setOctave}
-              performanceNote={audibleNotes.at(-1)}
+              performanceNote={duetState.notes.at(-1)}
             />
             <PlayableKeys
               octave={octave}
@@ -129,13 +137,13 @@ export default function StudioHome() {
             aria-label="Last Christmas intro"
           >
             <span>Last Christmas</span>
-            {duetState.intro === "silent" && (
+            {duetState.intro === "waiting" && (
               <button
                 type="button"
                 onClick={() => duet.intro?.enableSound()}
-                aria-label="Enable intro sound"
+                aria-label="Play the piano and guitar intro with sound"
               >
-                Sound on
+                Play intro
               </button>
             )}
             <button
