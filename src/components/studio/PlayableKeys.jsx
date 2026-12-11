@@ -77,14 +77,8 @@ export default function PlayableKeys({ duet, notes, settle, octave }) {
   const bed = useRef(null);
   const activePointers = useRef(new Set());
   useLayoutEffect(() => {
-    const el = bed.current;
-    el.pianoReady = true;
-    const output = el.takePianoOutput?.();
-    if (output) {
-      duet.getSession(output);
-      duet.performed = true;
-    }
-  }, [duet]);
+    bed.current.pianoReady = true;
+  }, []);
 
   useEffect(() => {
     function keyDown(event) {

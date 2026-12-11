@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { motion, useAnimationControls, useReducedMotion } from "motion/react";
-import { Component, useCallback, useEffect, useState } from "react";
+import { Component, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import GuitarView, { DeskGuitar, DuetSwitch } from "./GuitarView";
 import useStudioDuet from "./useStudioDuet";
 import DeskControls from "./DeskControls";
@@ -25,12 +25,16 @@ class SceneFallback extends Component {
 }
 
 export default function StudioHome() {
+  const studio = useRef(null);
   const mix = useStudioMix();
   const [duet, duetState] = useStudioDuet(mix);
+  useLayoutEffect(() => {
+    studio.current.takeInstruments?.(duet);
+  }, [duet]);
   const [holdingGuitar, setHoldingGuitar] = useState(false);
   const [guitarFingering, setGuitarFingering] = useState(null);
   const reduced = useReducedMotion();
-  const camera = useAnimationControls();
+  const entrance = useAnimationControls();
   const [ready, setReady] = useState(false);
   const [settled, setSettled] = useState(false);
   const [canRender, setCanRender] = useState(false);
@@ -52,8 +56,8 @@ export default function StudioHome() {
     return () => cancelAnimationFrame(frame);
   }, []);
   useEffect(() => {
-    if (reduced || settled) {
-      camera.set({ scale: 1 });
+    if (reduced || settled || duet.performed) {
+      entrance.set({ opacity: 1 });
       return;
     }
     let visited = false;
@@ -64,17 +68,18 @@ export default function StudioHome() {
     try {
       sessionStorage.setItem("steegle-studio-seen", "1");
     } catch {}
-    // Keep both instruments in frame for the first downbeat.
-    camera.set({ scale: 1.045 });
-    camera.start({
-      scale: 1,
+    // Let the room brighten while the strings and keys stay under the pointer.
+    entrance.set({ opacity: 0.88 });
+    entrance.start({
+      opacity: 1,
       transition: { duration: 1.45, ease: [0.19, 1, 0.22, 1] },
     });
-  }, [camera, reduced, settled]);
+  }, [entrance, duet, reduced, settled]);
 
   const [octave, setOctave] = useState(0);
   return (
     <section
+      ref={studio}
       className="studio-home"
       data-studio-renderer={ready ? "ready" : "poster"}
       aria-label="Stephen’s producer studio"
@@ -91,7 +96,7 @@ export default function StudioHome() {
         }}
       >
         <div className="studio-frame">
-          <motion.div className="studio-world" animate={camera}>
+          <motion.div className="studio-world" animate={entrance}>
             <div className="studio-photo" aria-hidden="true" />
             {canRender && (
               <SceneFallback>
@@ -121,7 +126,7 @@ export default function StudioHome() {
               notes={duetState.notes}
               onPickup={() => {
                 settle();
-                duet.intro?.enableSound();
+                duet.beginPlaying();
                 setHoldingGuitar(true);
               }}
             />

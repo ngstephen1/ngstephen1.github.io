@@ -464,7 +464,7 @@ export default function StudioScene(props) {
   if (lost) return null;
   return (
     <div className="studio-canvas" aria-hidden="true">
-      {/* Measure the layout before the opening zoom so canvas and hit areas scale together. */}
+      {/* Use the same layout dimensions for the photographed desk and its hit areas. */}
       <Canvas
         resize={{ offsetSize: true }}
         orthographic

@@ -1,9 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import SearchBar from "./SearchBar";
+
+function HeaderSearch() {
+  const query = useSearchParams().get("q") || "";
+  return <SearchBar query={query} />;
+}
 
 export default function Header({ setShowMailer }) {
   const path = usePathname();
@@ -14,10 +19,6 @@ export default function Header({ setShowMailer }) {
   const menuRef = useRef(null);
   const linkRef = useRef(null);
   const profileRef = useRef(null);
-
-  const searchParams = useSearchParams();
-  const query = searchParams.get("q");
-  const displayQuery = query || "";
 
   const handleCopy = async () => {
     try {
@@ -106,7 +107,11 @@ export default function Header({ setShowMailer }) {
           </Link>
         )}
 
-        {path !== "/" && <SearchBar query={displayQuery} />}
+        {path !== "/" && (
+          <Suspense fallback={<SearchBar query="" />}>
+            <HeaderSearch />
+          </Suspense>
+        )}
       </div>
 
       <div className="flex flex-row items-center justify-center gap-x-5">

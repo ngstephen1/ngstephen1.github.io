@@ -55,6 +55,21 @@ class StudioDuet {
     return this.audio;
   }
 
+  adoptInstruments(output, audio, voices) {
+    const { eq } = this.getSession(output);
+    audio.output.disconnect(output.master);
+    audio.output.connect(eq[0]);
+    this.audio = audio;
+    this.performed = true;
+    for (const voice of voices) {
+      const { spec } = voice;
+      this.remember("guitar", spec.pitch, spec.at, spec.strength);
+      this.voice(spec, voice);
+      voice.light?.cancel();
+    }
+    if (this.phrase.length) this.waitForSpace();
+  }
+
   startIntro() {
     this.stopIntro();
     this.intro = new StudioIntro(
@@ -72,25 +87,21 @@ class StudioDuet {
     this.publish();
   }
 
-  activate(whenRunning) {
+  beginPlaying() {
     this.performed = true;
     this.stopIntro();
+  }
+
+  activate(whenRunning) {
+    this.beginPlaying();
     try {
-      const { ctx } = this.getAudio();
+      const audio = this.getAudio();
       this.error = null;
-      if (ctx.state === "running") whenRunning?.();
-      else {
-        ctx.resume().then(
-          () => {
-            if (ctx.state === "running" && this.audio?.ctx === ctx) whenRunning?.();
-          },
-          () => {
-            if (this.audio?.ctx !== ctx) return;
-            this.error = "Audio could not start. Try playing a note again.";
-            this.publish();
-          },
-        );
-      }
+      audio.whenRunning(whenRunning, () => {
+        if (this.audio !== audio || audio.ctx.state === "running") return;
+        this.error = "Audio could not start. Try playing a note again.";
+        this.publish();
+      });
       return true;
     } catch {
       this.error = "This browser could not open the studio audio.";
@@ -99,7 +110,7 @@ class StudioDuet {
     }
   }
 
-  voice(spec) {
+  voice(spec, sounding) {
     const id = ++this.serial;
     const delay = spec.at - this.audio.ctx.currentTime;
     const display = {
@@ -113,12 +124,16 @@ class StudioDuet {
       role: spec.role,
     };
     const entry = { display, visible: delay < 0.015 };
-    entry.release = this.audio.sound(spec, () => {
+    const ended = () => {
       if (this.notes.delete(id)) {
         clearTimeout(entry.light);
         this.publish();
       }
-    });
+    };
+    if (sounding) {
+      sounding.ended = ended;
+      entry.release = sounding.release;
+    } else entry.release = this.audio.sound(spec, ended);
     this.notes.set(id, entry);
     if (!entry.visible)
       entry.light = setTimeout(() => {
@@ -223,16 +238,14 @@ class StudioDuet {
       if (typeof id === "string") this.keyUp(id);
   }
 
-  pluck(string, pitch, strength = 0.85, stroke) {
+  pluck(string, pitch, strength = 0.85, stroke, inputTime = performance.now()) {
     const revision = this.guitarRevision;
     return this.activate(() => {
       if (stroke?.cancelled || revision !== this.guitarRevision) return;
-      // Even a first swipe that unlocks on lift has distinct, ordered attacks.
-      const at = Math.max(this.audio.ctx.currentTime, stroke?.nextAttack ?? 0);
-      if (stroke) stroke.nextAttack = at + 0.007;
+      const at = this.audio.pluckTime(stroke, inputTime);
       const event = this.remember("guitar", pitch, at, strength);
       for (const [id, entry] of this.notes)
-        if (entry.display.string === string) this.release(id);
+        if (entry.display.string === string) this.release(id, at);
       this.voice({ ...event, string, role: "player" });
       this.accompany();
       this.waitForSpace();
@@ -242,6 +255,7 @@ class StudioDuet {
     this.guitarRevision++;
     this.stopIntro();
     if (!this.audio) return;
+    this.audio.waiting.length = 0;
     for (const [id, entry] of this.notes)
       if (entry.display.part === "guitar") this.release(id);
     for (const event of this.phrase)
@@ -322,6 +336,7 @@ class StudioDuet {
   }
   silence() {
     this.guitarRevision++;
+    if (this.audio) this.audio.waiting.length = 0;
     this.stopIntro();
     clearTimeout(this.answerTimer);
     clearTimeout(this.bassTimer);
@@ -339,6 +354,7 @@ export default function useStudioDuet(mix) {
   const [state, setState] = useState(() => duet.snapshot());
   useEffect(() => {
     duet.changed = setState;
+    if (duet.performed) duet.publish();
     let awaitingIntro = true;
     const startIfVisible = () => {
       if (!awaitingIntro || document.hidden) return;

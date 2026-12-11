@@ -4,26 +4,22 @@ import { useEffect, useRef, useState } from "react";
 import { limit, noteName, stringNames, tuning } from "./duetMusic";
 import GuitarSoundboard from "./GuitarSoundboard";
 import useGuitarPicking from "./useGuitarPicking";
+import { deskGuitarLayout, locateDeskString } from "./guitarPicking";
 
 const opens = tuning.map(() => 0);
 const octaves = Array.from({ length: 12 }, (_, i) => i);
 const black = new Set([1, 3, 6, 8, 10]);
 
 // Endpoints on the upright desk photograph, from the nut to the bridge pins.
-const nutY = 208;
-const bridgeY = 575;
+const { nut, bridge } = deskGuitarLayout;
 const deskStrings = tuning.map((_, i) => {
-  const nutX = 86 + 4.5 * i;
-  const bridgeX = 41 + 6.5 * i;
+  const nutX = nut.x + nut.spacing * i;
+  const bridgeX = bridge.x + bridge.spacing * i;
   return {
-    nutX,
-    bridgeX,
-    style: {
-      left: `${nutX / 188 * 100}%`,
-      top: `${(nutY - 128) / 560 * 100}%`,
-      height: `${Math.hypot(nutX - bridgeX, bridgeY - nutY) / 560 * 100}%`,
-      rotate: `${Math.atan2(nutX - bridgeX, bridgeY - nutY)}rad`,
-    },
+    left: `${nutX / 188 * 100}%`,
+    top: `${(nut.y - 128) / 560 * 100}%`,
+    height: `${Math.hypot(nutX - bridgeX, bridge.y - nut.y) / 560 * 100}%`,
+    rotate: `${Math.atan2(nutX - bridgeX, bridge.y - nut.y)}rad`,
   };
 });
 
@@ -43,17 +39,12 @@ export function DuetSwitch({ enabled, onClick }) {
 }
 
 export function DeskGuitar({ duet, frets, notes, onPickup }) {
+  const guitar = useRef(null);
   const face = useRef(null);
   function locate(event) {
-    const { x, y } = new DOMPoint(event.clientX, event.clientY)
-      .matrixTransform(face.current.getScreenCTM().inverse());
-    const along = (y - nutY) / (bridgeY - nutY);
-    const stringX = ({ nutX, bridgeX }) => nutX + (bridgeX - nutX) * along;
-    const low = stringX(deskStrings[0]);
-    const spacing = stringX(deskStrings[1]) - low;
-    return { along, across: (x - low) / spacing };
+    return locateDeskString(face.current, event, deskGuitarLayout);
   }
-  const picking = useGuitarPicking({ duet, frets, locate, onBodyTap: onPickup });
+  useGuitarPicking(guitar, { duet, frets, locate, onBodyTap: onPickup });
   useEffect(() => {
     const path = face.current;
     const guitar = path.closest("button");
@@ -95,10 +86,10 @@ export function DeskGuitar({ duet, frets, notes, onPickup }) {
     <button
       type="button"
       className="desk-guitar"
+      ref={guitar}
       aria-label="Pick up the acoustic guitar"
       aria-describedby="desk-guitar-help"
       aria-haspopup="dialog"
-      {...picking}
     >
       <span id="desk-guitar-help" className="sr-only">
         Pick or strum the strings here. Tap the wood for a close-up.
@@ -125,7 +116,7 @@ export function DeskGuitar({ duet, frets, notes, onPickup }) {
                C100 608 78 640 90 677 Q45 684 0 682 Z"
           />
         </svg>
-        {deskStrings.map(({ style }, i) => {
+        {deskStrings.map((style, i) => {
           const note = notes.findLast(
             (n) => n.part === "guitar" && n.string === i,
           );

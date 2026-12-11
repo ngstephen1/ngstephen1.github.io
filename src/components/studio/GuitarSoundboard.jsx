@@ -116,6 +116,7 @@ function Wires({ notes }) {
 }
 
 export default function GuitarSoundboard({ duet, notes, frets }) {
+  const board = useRef(null);
   const print = useRef(null);
   function locate(event) {
     const box = print.current.getBoundingClientRect();
@@ -128,14 +129,14 @@ export default function GuitarSoundboard({ duet, notes, frets }) {
       bridge: x > 736 && x < 826 && y > 147 && y < 349,
     };
   }
-  const picking = useGuitarPicking({ duet, frets, locate });
+  useGuitarPicking(board, { duet, frets, locate });
   return (
     <div
       className="guitar-soundboard"
       tabIndex={0}
       role="group"
       aria-label="Guitar strings. Tap a string or sweep across the strings to strum. Keys 1 through 6 pick, and Space damps."
-      {...picking}
+      ref={board}
     >
       <div className="guitar-print" ref={print}>
         <Wires notes={notes} />

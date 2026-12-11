@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { monitorOutput } from "./monitorOutput";
-import { initialStudioVolume } from "./pianoStartup";
+import { initialStudioVolume } from "./studioStartup";
 
 export const tracks = ["Drums", "Bass", "Keys", "Guitar"];
 const initialChannels = () => tracks.map(() => true);
