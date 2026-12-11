@@ -385,9 +385,9 @@ body:has(.studio-home) > div:last-of-type {
 .monitor-panel button {font: bold 7cqw/1 sans-serif;pointer-events:auto; height:100%; min-width:28%;cursor:pointer;}
 .speaker-remote {position:fixed;inset:0;margin:auto;width:min(320px,90vw);border:1px solid #766455;border-radius:14px;color:#f4eadc;background:#242020;box-shadow:0 12px 55px #0d090bae;}
 .speaker-remote::backdrop {background:#16101a88;}
-.speaker-deck {position:relative;padding:24px;}
+.speaker-deck {position:relative;padding:24px;font-family:system-ui,sans-serif;}
 .speaker-deck small {color:#d4b48e;letter-spacing:.09em;text-transform:uppercase;}
-.speaker-deck h2 {font-size:25px;margin:4px 0 14px;}
+.speaker-deck h2 {font:italic 400 clamp(32px,5vw,40px)/1.1 "Studio Signature",Georgia,serif;margin:6px 0 14px;}
 .speaker-close {position:absolute;right:8px;top:3px;font-size:24px;width:38px;}
 .speaker-transport,.speaker-outputs,.speaker-deck label {display:flex;align-items:center;gap:8px;}
 .speaker-transport button,.speaker-outputs button {flex:1;min-height:40px;border:1px solid #61534b;border-radius:6px;background:linear-gradient(#49403b,#302b2a);}

@@ -21,7 +21,7 @@ export default function Footer() {
             Virginia, United States
           </div>
 
-          {path === "/" && <div>Last updated: Dec 9, 2026</div>}
+          {path === "/" && <div>Last updated: Dec 11, 2026</div>}
         </div>
       </div>
 
