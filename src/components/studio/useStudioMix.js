@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { monitorOutput } from "./monitorOutput";
 import { initialStudioVolume } from "./studioStartup";
@@ -21,7 +21,7 @@ const catalogue = [
 export default function useStudioMix() {
   const [songs, setSongs] = useState(catalogue);
   const [spotifyRequested, setSpotifyRequested] = useState(false);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const order = [...catalogue];
     for (let i = order.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
