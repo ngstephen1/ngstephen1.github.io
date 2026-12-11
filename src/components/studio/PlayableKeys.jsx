@@ -99,6 +99,7 @@ export default function PlayableKeys({ duet, notes, settle, octave }) {
           />
         </pattern>
       </defs>
+      <rect className="keybed-focus-light" aria-hidden="true" x="512" y="757" width="18" height="4" rx="2" />
       {allKeys.map(({ note, points }) => (
         <polygon
           key={note}

@@ -245,9 +245,12 @@ body:has(.studio-home) > div:last-of-type {
   touch-action: none;
   cursor: pointer;
 }
-.studio-keybed:focus-visible polygon {
-  stroke: #e2bc8f;
-  stroke-width: 0.65px;
+.keybed-focus-light {
+  visibility: hidden;
+  fill: #c4eee0;
+}
+.studio-keybed:focus-visible .keybed-focus-light {
+  visibility: visible;
 }
 .studio-keybed polygon.sounding {
   fill: url(#pressed-key-surface);

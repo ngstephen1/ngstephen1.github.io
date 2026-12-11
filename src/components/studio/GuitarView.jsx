@@ -91,15 +91,6 @@ export function DeskGuitar({ notes, onPickup }) {
                C159 525 179 549 179 590 Q147 589 135 598 L134 611
                C100 608 78 640 90 677 Q45 684 0 682 Z"
           />
-          <path
-            fill="none"
-            stroke="url(#guitar-window-light)"
-            strokeOpacity=".8"
-            strokeWidth="1.7"
-            strokeLinecap="round"
-            d="M100 378 C138 375 161 386 162 419 C164 449 142 467 151 497
-               C159 525 177 548 179 585 M89 440 C49 430 30 493 55 512"
-          />
         </svg>
         {tuning.map((_, i) => {
           const note = notes.findLast(

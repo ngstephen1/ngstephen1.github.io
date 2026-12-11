@@ -34,11 +34,6 @@
   --guitar-light: 1;
   outline: none;
 }
-.desk-guitar:focus-visible .desk-guitar-wood {
-  stroke: #ffedc6;
-  stroke-width: 2px;
-  vector-effect: non-scaling-stroke;
-}
 .desk-guitar i {
   position: absolute;
   width: 1px;
@@ -670,13 +665,6 @@
 .studio-intro-controls .studio-intro-stop {
   width: 30px;
   font: 20px/1 sans-serif;
-}
-.studio-keybed polygon.intro-key {
-  fill: url(#pressed-key-surface);
-  stroke: #efca91;
-  vector-effect: non-scaling-stroke;
-  stroke-width: clamp(0.85px, 0.11vw, 1.8px);
-  filter: brightness(0.85) drop-shadow(0 1px 3px #dfa25e);
 }
 .fret[data-intro-fret="true"] i {
   background: #ffdfa2;
