@@ -7,6 +7,7 @@ import GuitarView, { DeskGuitar, DuetSwitch } from "./GuitarView";
 import useStudioDuet from "./useStudioDuet";
 import DeskControls from "./DeskControls";
 import PlayableKeys from "./PlayableKeys";
+import StudioSignature from "./StudioSignature";
 import StudioSearch from "./StudioSearch";
 import useStudioMix from "./useStudioMix";
 import "./studio.css";
@@ -166,10 +167,11 @@ export default function StudioHome() {
           </div>
         )}
         <DuetSwitch enabled={duetState.enabled} onClick={() => duet.toggle()} />
-        <div className="studio-scene-caption" aria-hidden="true">
-          <span className="studio-signature-ink">Stephen’s Studio</span>
-          <span className="studio-signature-note">♪</span>
-        </div>
+        <StudioSignature
+          song={mix.songs[mix.songIndex]}
+          playing={mix.speakerPlaying}
+          playbackTime={mix.playbackTime}
+        />
       </div>
       {holdingGuitar && (
         <GuitarView

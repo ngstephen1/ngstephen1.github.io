@@ -168,7 +168,7 @@ body:has(.studio-home) > div:last-of-type {
 .studio-scene-caption {
   position: absolute;
   left: clamp(16px, 3vw, 56px);
-  top: 8px;
+  top: max(8px, .3em);
   padding-top: .45em;
   color: #fff6e9;
   font: italic 400 clamp(24px, 2.1vw, 36px)/1 "Studio Signature", Georgia, serif;
@@ -217,17 +217,26 @@ body:has(.studio-home) > div:last-of-type {
   .studio-signature-note {
     animation: signature-lilt 9s ease-in-out infinite;
   }
+  .studio-scene-caption[data-beating],
+  .studio-scene-caption[data-beating] .studio-signature-note {
+    animation-play-state: paused;
+    --signature-fade: 1;
+  }
+  .studio-scene-caption[data-beating] .studio-signature-note {
+    translate: 0 calc(.65em - .77em * var(--signature-hop, 0));
+    rotate: calc(-5deg + 14deg * var(--signature-hop, 0));
+  }
 }
 @keyframes signature-traverse {
   0%, 8% { --signature-position: 3%; }
   84%, 100% { --signature-position: 96%; }
 }
 @keyframes signature-lilt {
-  0%, 100% { opacity: 0; }
+  0%, 100% { opacity: var(--signature-fade, 0); }
   8%, 84% { opacity: 1; transform: translate(-50%, 5%) rotate(-10deg); }
   27%, 65% { transform: translate(-50%, -23%) rotate(8deg); }
   46% { transform: translate(-50%, 9%) rotate(-8deg); }
-  94% { opacity: 0; }
+  94% { opacity: var(--signature-fade, 0); }
 }
 .studio-bio {
   margin: 3% auto 0;
@@ -279,7 +288,7 @@ body:has(.studio-home) > div:last-of-type {
     padding: 9px;
   }
   .studio-scene-caption {
-    top: 4px;
+    top: .30em;
     font-size: 21px;
   }
 

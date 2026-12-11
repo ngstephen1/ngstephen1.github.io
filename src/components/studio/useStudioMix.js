@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
+import { kintsugiBeats } from "./kintsugiBeats";
 import { monitorOutput } from "./monitorOutput";
 import { initialStudioVolume } from "./studioStartup";
 
@@ -9,13 +10,13 @@ export const tracks = ["Drums", "Bass", "Keys", "Guitar"];
 const initialChannels = () => tracks.map(() => true);
 // Studio mixes use synchronized stems. Released recordings use their official players.
 const catalogue = [
-  { title: "If December Never Ends", artist: "Anson Seabra", spotify: "2WcHt4exAsZfGOFo58kc4f" },
-  { title: "Kintsugi Hearts Dream", artist: "Stephen Nguyen", cover: "/search-img/ai-mv-bts.png", audio: "/studio/kintsugi-hearts-dream.mp3", tempo: 70.8 },
+  { title: "If December Never Ends", artist: "Anson Seabra", spotify: "2WcHt4exAsZfGOFo58kc4f", tempo: 75 },
+  { title: "Kintsugi Hearts Dream", artist: "Stephen Nguyen", cover: "/search-img/ai-mv-bts.png", audio: "/studio/kintsugi-hearts-dream.mp3", tempo: 70.8, beatTimes: kintsugiBeats },
   { title: "After Hours", cover: "/studio/producer-desk-sunset.webp", directory: "/studio/after-hours", tempo: 84 },
-  { title: "Last Christmas", artist: "Wham!", spotify: "2yVRURlW6lq9HZOq6ON5vI" },
-  { title: "All I Want for Christmas Is You", artist: "Mariah Carey", spotify: "0bYg9bo50gSsH3LtXe2SQn" },
-  { title: "Santa Tell Me", artist: "Ariana Grande", spotify: "7KDbvrIytRaZmIE8KCj0Ul" },
-  { title: "Kintsugi Hearts Dream (studio stems)", directory: "/studio", tempo: 70.8 },
+  { title: "Last Christmas", artist: "Wham!", spotify: "2yVRURlW6lq9HZOq6ON5vI", tempo: 108 },
+  { title: "All I Want for Christmas Is You", artist: "Mariah Carey", spotify: "0bYg9bo50gSsH3LtXe2SQn", tempo: 150 },
+  { title: "Santa Tell Me", artist: "Ariana Grande", spotify: "7KDbvrIytRaZmIE8KCj0Ul", tempo: 96 },
+  { title: "Kintsugi Hearts Dream (studio stems)", directory: "/studio", tempo: 70.8, beatOffset: 0.07 },
 ];
 
 export default function useStudioMix() {
@@ -43,6 +44,8 @@ export default function useStudioMix() {
   const selection = useRef(0);
   const [songIndex, setSongIndex] = useState(0);
   const spotifyController = useRef(null);
+  const spotifyClock = useRef(null);
+  const spotifyId = songs[songIndex].spotify;
   const [status, setStatus] = useState("paused");
   useEffect(() => {
     if (status !== "loading" || !songs[songIndex].spotify) return;
@@ -370,14 +373,23 @@ export default function useStudioMix() {
   }, []);
 
   const playbackTime = useCallback(() => {
+    if (spotifyId) {
+      const clock = spotifyClock.current;
+      if (clock?.id !== spotifyId) return { position: 0, duration: 0 };
+      const position = Math.min(performance.now() - clock.origin, clock.duration);
+      return { position: position / 1000, duration: clock.duration / 1000 };
+    }
     const session = engine.current;
     if (!session?.duration || session.starting) return { position: 0, duration: 0 };
     const elapsed = session.sources.length ? Math.max(0, session.ctx.currentTime - session.started) : 0;
     return { position: (session.offset + elapsed) % session.duration, duration: session.duration };
-  }, []);
+  }, [spotifyId]);
   const togglePlayback = useCallback(() => play(), [play]);
+  const hasOutput = volume > 0 && monitors.some(Boolean);
+  const hasBacking = !songs[songIndex].directory || audibleChannels.some((on, i) => on && levels[i] > 0);
   return {
     status,
+    speakerPlaying: status === "playing" && (Boolean(spotifyId) || (hasOutput && hasBacking)),
     channels,
     audibleChannels,
     bassEnergy,
@@ -397,6 +409,7 @@ export default function useStudioMix() {
     pendingSpotify,
     spotifyRetry,
     spotifyController,
+    spotifyClock,
     setSpotifyStatus: setStatus,
     selectSong: (index) => play(index - selection.current),
     playStems: () => {

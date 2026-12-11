@@ -129,7 +129,7 @@ export default function Speakers({ mix, playback, note }) {
           </label>
           {hasCover && <StudioTrackCard key={mix.song} mix={mix} playback={playback} glyph={glyph} open={open} />}
           {spotify && <SpotifyTrack key={spotify + mix.spotifyRetry} id={spotify}
-            controller={mix.spotifyController} pending={mix.pendingSpotify} onStatus={mix.setSpotifyStatus} />}
+            controller={mix.spotifyController} clock={mix.spotifyClock} pending={mix.pendingSpotify} onStatus={mix.setSpotifyStatus} />}
           <div className="speaker-transport">
             <button aria-label="Previous song" onClick={() => mix.skipSong(-1)}>
               ◂◂

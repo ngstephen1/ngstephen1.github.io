@@ -18,7 +18,7 @@ function loadPlayer() {
   return api;
 }
 
-export default function SpotifyTrack({ id, controller, pending, onStatus }) {
+export default function SpotifyTrack({ id, controller, pending, clock, onStatus }) {
   const container = useRef(null);
   useEffect(() => {
     let disposed = false;
@@ -39,7 +39,12 @@ export default function SpotifyTrack({ id, controller, pending, onStatus }) {
           if (pending.current === id) next.play();
         });
         next.addListener("playback_update", ({ data }) => {
-          if (disposed || data.isBuffering) return;
+          if (disposed) return;
+          // Interpolate between player updates and re-anchor on seeks and resumes.
+          clock.current = data.isPaused || data.isBuffering ? null : {
+            id, origin: performance.now() - data.position, duration: data.duration,
+          };
+          if (data.isBuffering) return;
           if (pending.current === id) {
             if (data.isPaused || !(data.position > 0)) return;
             pending.current = null;
@@ -50,10 +55,11 @@ export default function SpotifyTrack({ id, controller, pending, onStatus }) {
     }).catch(() => { if (!disposed && pending.current === id) { pending.current = null; onStatus("error"); } });
     return () => {
       disposed = true;
+      clock.current = null;
       if (controller.current === player) controller.current = null;
       player?.destroy();
     };
-  }, [id, controller, pending, onStatus]);
+  }, [id, controller, pending, clock, onStatus]);
   return <div>
     <div ref={container} />
     <a className="underline" href={`https://open.spotify.com/track/${id}`} target="_blank" rel="noreferrer">Listen on Spotify ↗</a>
