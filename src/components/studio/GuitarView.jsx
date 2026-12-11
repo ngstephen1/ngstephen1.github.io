@@ -3,10 +3,29 @@
 import { useEffect, useRef, useState } from "react";
 import { limit, noteName, stringNames, tuning } from "./duetMusic";
 import GuitarSoundboard from "./GuitarSoundboard";
+import useGuitarPicking from "./useGuitarPicking";
 
 const opens = tuning.map(() => 0);
 const octaves = Array.from({ length: 12 }, (_, i) => i);
 const black = new Set([1, 3, 6, 8, 10]);
+
+// Endpoints on the upright desk photograph, from the nut to the bridge pins.
+const nutY = 208;
+const bridgeY = 575;
+const deskStrings = tuning.map((_, i) => {
+  const nutX = 86 + 4.5 * i;
+  const bridgeX = 41 + 6.5 * i;
+  return {
+    nutX,
+    bridgeX,
+    style: {
+      left: `${nutX / 188 * 100}%`,
+      top: `${(nutY - 128) / 560 * 100}%`,
+      height: `${Math.hypot(nutX - bridgeX, bridgeY - nutY) / 560 * 100}%`,
+      rotate: `${Math.atan2(nutX - bridgeX, bridgeY - nutY)}rad`,
+    },
+  };
+});
 
 export function DuetSwitch({ enabled, onClick }) {
   return (
@@ -23,8 +42,18 @@ export function DuetSwitch({ enabled, onClick }) {
   );
 }
 
-export function DeskGuitar({ notes, onPickup }) {
+export function DeskGuitar({ duet, frets, notes, onPickup }) {
   const face = useRef(null);
+  function locate(event) {
+    const { x, y } = new DOMPoint(event.clientX, event.clientY)
+      .matrixTransform(face.current.getScreenCTM().inverse());
+    const along = (y - nutY) / (bridgeY - nutY);
+    const stringX = ({ nutX, bridgeX }) => nutX + (bridgeX - nutX) * along;
+    const low = stringX(deskStrings[0]);
+    const spacing = stringX(deskStrings[1]) - low;
+    return { along, across: (x - low) / spacing };
+  }
+  const picking = useGuitarPicking({ duet, frets, locate, onBodyTap: onPickup });
   useEffect(() => {
     const path = face.current;
     const guitar = path.closest("button");
@@ -67,9 +96,13 @@ export function DeskGuitar({ notes, onPickup }) {
       type="button"
       className="desk-guitar"
       aria-label="Pick up the acoustic guitar"
+      aria-describedby="desk-guitar-help"
       aria-haspopup="dialog"
-      onClick={onPickup}
+      {...picking}
     >
+      <span id="desk-guitar-help" className="sr-only">
+        Pick or strum the strings here. Tap the wood for a close-up.
+      </span>
       <span className="desk-guitar-surface" aria-hidden="true">
         <svg viewBox="0 128 188 560" focusable="false">
           <defs>
@@ -92,7 +125,7 @@ export function DeskGuitar({ notes, onPickup }) {
                C100 608 78 640 90 677 Q45 684 0 682 Z"
           />
         </svg>
-        {tuning.map((_, i) => {
+        {deskStrings.map(({ style }, i) => {
           const note = notes.findLast(
             (n) => n.part === "guitar" && n.string === i,
           );
@@ -100,7 +133,7 @@ export function DeskGuitar({ notes, onPickup }) {
             <i
               key={note?.role === "intro" ? note.id : i}
               data-role={note?.role}
-              style={{ "--string": i }}
+              style={style}
             />
           );
         })}
@@ -249,7 +282,7 @@ function ReplyKeys({ notes, enabled }) {
   );
 }
 
-export default function GuitarView({ duet, state, onClose }) {
+export default function GuitarView({ duet, state, fingering, setFingering, onClose }) {
   const dialog = useRef(null);
   const [pickup] = useState(() => ({
     chord: duet.suggestion(),
@@ -257,8 +290,8 @@ export default function GuitarView({ duet, state, onClose }) {
   }));
   const suggested =
     state.chord === pickup.previous ? pickup.chord : state.chord;
-  const [frets, setFrets] = useState(() => [...suggested.shape]);
-  const [mode, setMode] = useState("suggested");
+  const frets = fingering?.frets ?? pickup.chord.shape;
+  const mode = fingering?.mode ?? "suggested";
   useEffect(() => {
     const element = dialog.current;
     element.showModal();
@@ -270,12 +303,15 @@ export default function GuitarView({ duet, state, onClose }) {
     onClose();
   }
   function switchShape(next) {
-    setMode(next);
-    setFrets(next === "open" ? [...opens] : [...suggested.shape]);
+    setFingering({ mode: next, frets: next === "open" ? opens : suggested.shape });
   }
   function setFret(string, fret) {
-    setMode("custom");
-    setFrets((current) => current.map((old, i) => (i === string ? fret : old)));
+    setFingering((current) => ({
+      mode: "custom",
+      frets: (current?.frets ?? pickup.chord.shape).map((old, i) =>
+        i === string ? fret : old,
+      ),
+    }));
     duet.pluck(string, tuning[string] + fret);
   }
   function shortcuts(event) {

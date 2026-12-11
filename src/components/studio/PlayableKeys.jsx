@@ -88,7 +88,7 @@ export default function PlayableKeys({ duet, notes, settle, octave }) {
       tabIndex={0}
       role="group"
       aria-label="Playable piano. Tap or slide across the MIDI keys, or hold A W S E D F T G Y H U J K O L P to play notes and chords."
-      onBlur={() => duet.releaseKeys()}
+      onBlur={() => duet.releaseTypingKeys()}
       onKeyDown={(e) => {
         const i = keyMap.indexOf(e.key.toLowerCase());
         if (i < 0 || e.ctrlKey || e.metaKey || e.altKey) return;

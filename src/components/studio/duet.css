@@ -11,6 +11,9 @@
   border: 0;
   background: transparent;
   pointer-events: none;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
 }
 .desk-guitar-surface {
   position: absolute;
@@ -37,11 +40,7 @@
 .desk-guitar i {
   position: absolute;
   width: 1px;
-  height: 66%;
-  left: calc(45.7% + var(--string) * 2.4%);
-  top: 14.3%;
   transform-origin: top;
-  rotate: calc(7deg - var(--string) * .3deg);
   opacity: var(--guitar-light);
   background: linear-gradient(transparent 5%, #e6bc8477 34%, #fff2cb 53%, #d6ad7544 78%, transparent);
   pointer-events: none;
@@ -190,13 +189,19 @@
   user-select: none;
   -webkit-user-select: none;
   touch-action: none;
-  border: 1px solid #a9866080;
+  -webkit-tap-highlight-color: transparent;
+  border: 1px solid #564941;
   border-radius: 12px;
   box-shadow: 0 7px 18px #100c0d73;
 }
 .guitar-soundboard:focus-visible {
-  outline: 2px solid #b4dfce;
-  outline-offset: 2px;
+  outline: none;
+}
+.guitar-soundboard:focus-visible .guitar-stroke-hint {
+  box-shadow: inset 3px 0 #b4dfce;
+}
+.studio-home .guitar-dialog button:focus-visible {
+  outline-color: #b4dfce;
 }
 .guitar-print {
   position: absolute;

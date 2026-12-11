@@ -239,6 +239,7 @@ body:has(.studio-home) > div:last-of-type {
   pointer-events: none;
   outline: none;
   touch-action: none;
+  -webkit-tap-highlight-color: transparent;
   user-select: none;
 }
 .studio-keybed polygon {

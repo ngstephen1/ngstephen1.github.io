@@ -25,6 +25,7 @@ class StudioDuet {
     this.lastChord = initialChord;
     this.serial = 0;
     this.lastBass = -Infinity;
+    this.guitarRevision = 0;
   }
 
   snapshot() {
@@ -70,16 +71,24 @@ class StudioDuet {
     this.publish();
   }
 
-  activate() {
+  activate(whenRunning) {
     this.stopIntro();
     try {
       const { ctx } = this.getAudio();
-      if (ctx.state !== "running")
-        ctx.resume().catch(() => {
-          this.error = "Audio could not start. Try playing a note again.";
-          this.publish();
-        });
       this.error = null;
+      if (ctx.state === "running") whenRunning?.();
+      else {
+        ctx.resume().then(
+          () => {
+            if (ctx.state === "running" && this.audio?.ctx === ctx) whenRunning?.();
+          },
+          () => {
+            if (this.audio?.ctx !== ctx) return;
+            this.error = "Audio could not start. Try playing a note again.";
+            this.publish();
+          },
+        );
+      }
       return true;
     } catch {
       this.error = "This browser could not open the studio audio.";
@@ -199,22 +208,29 @@ class StudioDuet {
     this.publish();
     this.waitForSpace();
   }
-  releaseKeys() {
-    for (const id of this.held.keys()) this.keyUp(id);
+  releaseTypingKeys() {
+    // Pointer-held notes keep their own capture when another finger picks the guitar.
+    for (const id of this.held.keys())
+      if (typeof id === "string") this.keyUp(id);
   }
 
-  pluck(string, pitch, strength = 0.85, offset = 0) {
-    if (!this.activate()) return;
-    const at = this.audio.ctx.currentTime + offset;
-    const event = this.remember("guitar", pitch, at, strength);
-    // A new pick on one string damps that string; its neighbours keep ringing.
-    for (const [id, entry] of this.notes)
-      if (entry.display.string === string) this.release(id);
-    this.voice({ ...event, string, role: "player" });
-    this.accompany();
-    this.waitForSpace();
+  pluck(string, pitch, strength = 0.85, stroke) {
+    const revision = this.guitarRevision;
+    return this.activate(() => {
+      if (stroke?.cancelled || revision !== this.guitarRevision) return;
+      // Even a first swipe that unlocks on lift has distinct, ordered attacks.
+      const at = Math.max(this.audio.ctx.currentTime, stroke?.nextAttack ?? 0);
+      if (stroke) stroke.nextAttack = at + 0.007;
+      const event = this.remember("guitar", pitch, at, strength);
+      for (const [id, entry] of this.notes)
+        if (entry.display.string === string) this.release(id);
+      this.voice({ ...event, string, role: "player" });
+      this.accompany();
+      this.waitForSpace();
+    });
   }
   damp() {
+    this.guitarRevision++;
     this.stopIntro();
     if (!this.audio) return;
     for (const [id, entry] of this.notes)
@@ -296,6 +312,7 @@ class StudioDuet {
     this.publish();
   }
   silence() {
+    this.guitarRevision++;
     this.stopIntro();
     clearTimeout(this.answerTimer);
     clearTimeout(this.bassTimer);

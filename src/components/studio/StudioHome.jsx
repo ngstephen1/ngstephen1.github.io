@@ -28,6 +28,7 @@ export default function StudioHome() {
   const mix = useStudioMix();
   const [duet, duetState] = useStudioDuet(mix);
   const [holdingGuitar, setHoldingGuitar] = useState(false);
+  const [guitarFingering, setGuitarFingering] = useState(null);
   const reduced = useReducedMotion();
   const camera = useAnimationControls();
   const [ready, setReady] = useState(false);
@@ -115,6 +116,8 @@ export default function StudioHome() {
               settle={settle}
             />
             <DeskGuitar
+              duet={duet}
+              frets={guitarFingering?.frets ?? duetState.chord.shape}
               notes={duetState.notes}
               onPickup={() => {
                 settle();
@@ -166,6 +169,8 @@ export default function StudioHome() {
         <GuitarView
           duet={duet}
           state={duetState}
+          fingering={guitarFingering}
+          setFingering={setGuitarFingering}
           onClose={() => setHoldingGuitar(false)}
         />
       )}

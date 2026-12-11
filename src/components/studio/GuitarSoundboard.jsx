@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { limit, tuning } from "./duetMusic";
+import useGuitarPicking from "./useGuitarPicking";
 
 // Measured on the unstrung guitar photograph, in a 900 × 506 reference frame.
 const bridgeX = 785;
@@ -117,75 +117,31 @@ function Wires({ notes }) {
 
 export default function GuitarSoundboard({ duet, notes, frets }) {
   const print = useRef(null);
-  const pointers = useRef(new Map());
-  function where(event) {
+  function locate(event) {
     const box = print.current.getBoundingClientRect();
     const x = ((event.clientX - box.left) / box.width) * 900;
     const y = ((event.clientY - box.top) / box.height) * 506;
     const spacing = wireY(1, x) - wireY(0, x);
     return {
-      lane: limit(Math.round((y - wireY(0, x)) / spacing), 0, 5),
+      along: x / bridgeX,
+      across: (y - wireY(0, x)) / spacing,
       bridge: x > 736 && x < 826 && y > 147 && y < 349,
     };
   }
-  function pick(string, strength, delay = 0) {
-    duet.pluck(string, tuning[string] + frets[string], strength, delay);
-  }
-  function start(event) {
-    if (event.button !== 0) return;
-    event.preventDefault();
-    event.currentTarget.focus({ preventScroll: true });
-    event.currentTarget.setPointerCapture(event.pointerId);
-    const hit = where(event);
-    pointers.current.set(event.pointerId, {
-      ...hit,
-      y: event.clientY,
-      time: event.timeStamp,
-    });
-    if (hit.bridge) duet.damp();
-    else
-      pick(
-        hit.lane,
-        event.pointerType === "pen" ? 0.55 + event.pressure * 0.6 : 0.78,
-      );
-  }
-  function sweep(event) {
-    const last = pointers.current.get(event.pointerId);
-    if (!last || last.bridge) return;
-    const { lane } = where(event);
-    if (lane === last.lane) return;
-    const speed =
-      Math.abs(event.clientY - last.y) /
-      Math.max(1, event.timeStamp - last.time);
-    const strength = limit(0.52 + speed * 0.32, 0.52, 1.15);
-    const direction = Math.sign(lane - last.lane);
-    // A browser may deliver the whole sweep in one pointer event.
-    for (let n = 1; n <= Math.abs(lane - last.lane); n++) {
-      pick(last.lane + direction * n, strength, (n - 1) * 0.005);
-    }
-    pointers.current.set(event.pointerId, {
-      lane,
-      time: event.timeStamp,
-      y: event.clientY,
-    });
-  }
+  const picking = useGuitarPicking({ duet, frets, locate });
   return (
     <div
       className="guitar-soundboard"
       tabIndex={0}
       role="group"
-      aria-label="Guitar strings. Sweep to strum, press 1 through 6 to pick, or Space to damp."
-      onPointerDown={start}
-      onPointerMove={sweep}
-      onLostPointerCapture={(e) => pointers.current.delete(e.pointerId)}
-      onPointerCancel={(e) => pointers.current.delete(e.pointerId)}
-      onPointerUp={(e) => pointers.current.delete(e.pointerId)}
+      aria-label="Guitar strings. Tap a string or sweep across the strings to strum. Keys 1 through 6 pick, and Space damps."
+      {...picking}
     >
       <div className="guitar-print" ref={print}>
         <Wires notes={notes} />
       </div>
       <span className="guitar-stroke-hint" aria-hidden="true">
-        ↕ &nbsp; Sweep the strings
+        Pick a string · Sweep to strum
       </span>
     </div>
   );
