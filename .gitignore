@@ -15,6 +15,7 @@
 
 # next.js
 /.next/
+/.next-dev/
 /out/
 
 # production
@@ -23,6 +24,8 @@
 # misc
 .DS_Store
 *.pem
+/eval "$(ssh-agent -s)"
+/eval "$(ssh-agent -s)".pub
 
 # debug
 npm-debug.log*

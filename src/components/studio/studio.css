@@ -174,127 +174,6 @@ body:has(.studio-home) > div:last-of-type {
 .studio-scene-caption span {
   color: #f2c69e;
 }
-.studio-console {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  padding: 22px clamp(20px, 4.3vw, 80px);
-  border-block: 1px solid #56464c;
-  background: linear-gradient(110deg, #211c21, #1a171c 65%, #201c23);
-}
-.studio-track {
-  display: flex;
-  gap: 14px;
-  align-items: center;
-}
-.studio-record {
-  width: 48px;
-  height: 48px;
-  flex: none;
-  border: 1px solid #6c5a69;
-  border-radius: 50%;
-  background: repeating-radial-gradient(
-    circle at center,
-    #332c34 0 1px,
-    #221e24 2px 3px
-  );
-  display: grid;
-  place-items: center;
-}
-.studio-record i {
-  width: 17px;
-  height: 17px;
-  border: 5px solid #d89c75;
-  border-radius: 50%;
-}
-.studio-overline,
-.studio-volume {
-  font-family: var(--font-ropa-sans), sans-serif;
-  text-transform: uppercase;
-  font-size: 11px;
-  font-weight: 400;
-  letter-spacing: 0.15em;
-  color: #c4afaa;
-}
-.studio-track h2 {
-  margin-top: 4px;
-  font-size: clamp(20px, 2vw, 32px);
-  line-height: 1.05;
-}
-.studio-transport {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-}
-.studio-listen {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  background: #f3dbc2;
-  color: #2b211e;
-  border: 1px solid #f2d3ac;
-  border-radius: 99px;
-  padding: 11px 17px;
-  font-size: 16px;
-  white-space: nowrap;
-}
-.studio-listen:hover {
-  background: #fff0db;
-}
-.studio-volume {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-.studio-volume input {
-  width: 76px;
-  accent-color: #e1b497;
-  cursor: pointer;
-}
-.studio-channels > div {
-  display: flex;
-  gap: 6px;
-  margin-top: 5px;
-}
-.studio-channels button {
-  --pad: #e9a579;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 14px;
-  border-radius: 6px;
-  padding: 6px 10px;
-  border: 1px solid #564750;
-  background: #302930;
-  color: #e9e0de;
-}
-.studio-channels button[data-channel="1"] {
-  --pad: #e893ab;
-}
-.studio-channels button[data-channel="2"] {
-  --pad: #b5a6f1;
-}
-.studio-channels button[data-channel="3"] {
-  --pad: #87c5bd;
-}
-.studio-channels button i {
-  width: 6px;
-  height: 6px;
-  background: var(--pad);
-  border-radius: 50%;
-  box-shadow: 0 0 5px var(--pad);
-}
-.studio-channels button[aria-pressed="false"] {
-  color: #b4aab2;
-  background: #211d22;
-}
-.studio-channels button[aria-pressed="false"] i {
-  background: #716475;
-  box-shadow: none;
-}
 .studio-bio {
   margin: 3% auto 0;
   max-width: 54ch;
@@ -331,19 +210,6 @@ body:has(.studio-home) > div:last-of-type {
   color: #ffd3ba;
   font-size: 14px;
 }
-@media (max-width: 1050px) {
-  .studio-console {
-    flex-wrap: wrap;
-    justify-content: flex-start;
-    gap: 15px 26px;
-  }
-  .studio-track {
-    margin-right: auto;
-  }
-  .studio-volume input {
-    width: 66px;
-  }
-}
 @media (max-width: 700px) {
   .studio-screen-content {
     max-width: calc(100vw - 32px);
@@ -360,35 +226,6 @@ body:has(.studio-home) > div:last-of-type {
   .studio-scene-caption {
     top: 4px;
     font-size: 21px;
-  }
-  .studio-console {
-    padding: 17px 18px;
-    gap: 16px;
-  }
-  .studio-transport {
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-  .studio-track {
-    width: 100%;
-  }
-  .studio-track h2 {
-    font-size: 25px;
-  }
-  .studio-record {
-    width: 42px;
-    height: 42px;
-  }
-  .studio-channels {
-    width: 100%;
-  }
-  .studio-channels > div {
-    gap: 7px;
-  }
-  .studio-channels button {
-    min-height: 38px;
-    flex: 1;
-    justify-content: center;
   }
 
 }
@@ -415,46 +252,6 @@ body:has(.studio-home) > div:last-of-type {
 .studio-keybed polygon.sounding {
   fill: url(#pressed-key-surface);
   filter: brightness(0.8);
-}
-.studio-play-hint {
-  font-size: 16px;
-  color: var(--studio-ink);
-  line-height: 1.4;
-}
-.studio-play-hint span {
-  display: block;
-  font-size: 14px;
-  color: var(--studio-muted);
-}
-.studio-mixer-details {
-  position: relative;
-}
-.studio-mixer-details summary {
-  cursor: pointer;
-  color: var(--studio-muted);
-  padding: 9px 0;
-}
-.studio-mixer-panel {
-  position: absolute;
-  z-index: 5;
-  bottom: 100%;
-  right: 0;
-  padding: 18px;
-  border-radius: 12px;
-  background: #261f28;
-  border: 1px solid #66515e;
-}
-.studio-mixer-panel .studio-channels {
-  margin-top: 14px;
-}
-@media (max-width: 700px) {
-  .studio-mixer-details {
-    width: 100%;
-  }
-  .studio-mixer-panel {
-    position: static;
-  }
-
 }
 .desk-target,
 .desk-dial {

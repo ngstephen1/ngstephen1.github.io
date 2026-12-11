@@ -16,15 +16,13 @@ I am a Data Science student at Virginia Tech with interests spanning:
 
 I enjoy building systems that connect research, product, and real-world use.
 
-## Tech
+## Tech stack
 
-This portfolio is built with:
+<img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.17.0/icons/javascript/javascript-original.svg" alt="JavaScript" width="36" height="36"> <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.17.0/icons/react/react-original.svg" alt="React" width="36" height="36"> <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.17.0/icons/nextjs/nextjs-original.svg" alt="Next.js" width="36" height="36"> <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.17.0/icons/tailwindcss/tailwindcss-original.svg" alt="Tailwind CSS" width="36" height="36"> <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.17.0/icons/framermotion/framermotion-original.svg" alt="Motion" width="36" height="36"> <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.17.0/icons/threejs/threejs-original.svg" alt="Three.js" width="36" height="36"> <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.17.0/icons/postcss/postcss-original.svg" alt="PostCSS" width="36" height="36"> <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.17.0/icons/githubactions/githubactions-original.svg" alt="GitHub Actions" width="36" height="36"> <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.17.0/icons/vercel/vercel-original.svg" alt="Vercel" width="36" height="36">
 
-- Next.js
-- React
-- Tailwind CSS
+The portfolio uses JavaScript, React, and Next.js. Tailwind CSS and PostCSS style the pages. Motion animates the interface, React Three Fiber renders the Three.js studio, and the Web Audio API powers the playable instruments and mixer.
 
-It is configured as a static-exported site for deployment on GitHub Pages and Vercel.
+Next.js exports a static site to `out/`. GitHub Actions deploys it to GitHub Pages, and Vercel also publishes from `main`.
 
 ## Local Development
 
