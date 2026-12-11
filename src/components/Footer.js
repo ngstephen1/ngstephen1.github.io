@@ -51,7 +51,7 @@ export default function Footer() {
 
         {path === "/" && (
           <Link href="/about" className="hover:underline">
-            I research AI and play guitar.
+            I work with agents 24/7
           </Link>
         )}
 
