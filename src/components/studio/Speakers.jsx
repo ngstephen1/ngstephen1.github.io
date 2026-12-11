@@ -19,9 +19,9 @@ function StudioTrackCard({ mix, playback, glyph, open }) {
         style={{ backgroundImage: `url(${mix.songs[mix.songIndex].cover})` }} />
       <div className="studio-track-info">
         <strong>{mix.song}</strong>
-        <small>Studio instrumental</small>
+        <small>{mix.songs[mix.songIndex].artist || "Studio instrumental"}</small>
         <div className="studio-track-time">
-          <input type="range" aria-label="After Hours playback position" min="0"
+          <input type="range" aria-label={mix.song + " playback position"} min="0"
             max={time.duration} step="0.1" value={time.position}
             disabled={!time.duration || status === "loading"}
             onChange={(event) => {
@@ -127,8 +127,8 @@ export default function Speakers({ mix, playback, note }) {
               ))}
             </select>
           </label>
-          {hasCover && <StudioTrackCard mix={mix} playback={playback} glyph={glyph} open={open} />}
-          {spotify && <SpotifyTrack key={spotify} id={spotify} controller={mix.spotifyController} onStatus={mix.setSpotifyStatus} />}
+          {hasCover && <StudioTrackCard key={mix.song} mix={mix} playback={playback} glyph={glyph} open={open} />}
+          {spotify && mix.spotifyRequested && <SpotifyTrack key={spotify} id={spotify} controller={mix.spotifyController} onStatus={mix.setSpotifyStatus} />}
           <div className="speaker-transport">
             <button aria-label="Previous song" onClick={() => mix.skipSong(-1)}>
               ◂◂

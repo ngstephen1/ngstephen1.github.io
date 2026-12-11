@@ -8,8 +8,8 @@ import { initialStudioVolume } from "./studioStartup";
 export const tracks = ["Drums", "Bass", "Keys", "Guitar"];
 const initialChannels = () => tracks.map(() => true);
 // Studio mixes use synchronized stems. Released recordings use their official players.
-const songs = [
-  { title: "Kintsugi Hearts Dream", artist: "Stephen Nguyen", audio: "/studio/kintsugi-hearts-dream.mp3", tempo: 70.8 },
+const catalogue = [
+  { title: "Kintsugi Hearts Dream", artist: "Stephen Nguyen", cover: "/search-img/ai-mv-bts.png", audio: "/studio/kintsugi-hearts-dream.mp3", tempo: 70.8 },
   { title: "After Hours", cover: "/studio/producer-desk-sunset.webp", directory: "/studio/after-hours", tempo: 84 },
   { title: "If December Never Ends", artist: "Anson Seabra", spotify: "2WcHt4exAsZfGOFo58kc4f" },
   { title: "Last Christmas", artist: "Wham!", spotify: "2yVRURlW6lq9HZOq6ON5vI" },
@@ -19,6 +19,24 @@ const songs = [
 ];
 
 export default function useStudioMix() {
+  const [songs, setSongs] = useState(catalogue);
+  const [spotifyRequested, setSpotifyRequested] = useState(false);
+  useEffect(() => {
+    const order = [...catalogue];
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    try {
+      const key = "studio-playlist-order";
+      const signature = () => JSON.stringify(order.map(song => song.title));
+      if (sessionStorage.getItem(key) === signature()) {
+        [order[0], order[1]] = [order[1], order[0]];
+      }
+      sessionStorage.setItem(key, signature());
+    } catch { /* Storage is optional for shuffling. */ }
+    setSongs(order);
+  }, []);
   const engine = useRef(null);
   const selection = useRef(0);
   const [songIndex, setSongIndex] = useState(0);
@@ -166,7 +184,7 @@ export default function useStudioMix() {
     const session = engine.current;
     if (!session?.sources.length) return null;
     return {
-      beat: 60 / songs[selection.current].tempo,
+      beat: 60 / session.tempo,
       origin: session.started - session.offset,
     };
   }, []);
@@ -180,6 +198,7 @@ export default function useStudioMix() {
       }
       const song = songs[selection.current];
       let session = engine.current;
+      setSpotifyRequested(Boolean(song.spotify));
       if (song.spotify) {
         if (!skip && spotifyController.current) {
           spotifyController.current.togglePlay();
@@ -247,6 +266,7 @@ export default function useStudioMix() {
         session.duration = Math.min(
           ...buffers.map((buffer) => buffer.duration),
         );
+        session.tempo = song.tempo;
         session.started = session.ctx.currentTime + 0.025;
         session.sources = buffers.map((buffer, index) => {
           const source = session.ctx.createBufferSource();
@@ -279,7 +299,7 @@ export default function useStudioMix() {
         }
       }
     },
-    [stop, getSession],
+    [stop, getSession, songs],
   );
 
   const toggleChannel = useCallback((index) => {
@@ -309,7 +329,7 @@ export default function useStudioMix() {
       },
       (when - now) * 1000,
     );
-  }, []);
+  }, [songs]);
 
   const setVolume = useCallback((value) => {
     const level = Math.max(0, Math.min(1, value));
@@ -355,6 +375,7 @@ export default function useStudioMix() {
     songIndex,
     playbackTime,
     seek: (position) => play(0, position),
+    spotifyRequested,
     spotifyController,
     setSpotifyStatus: setStatus,
     selectSong: (index) => play(index - selection.current),
