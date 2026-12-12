@@ -102,14 +102,12 @@ const fixtures = [
     thickness: 15,
   },
   {
+    // The window layer draws the neck and tuning pegs against the surf.
+    // Start the textured mesh below the sill where the guitar enters the room.
     points: [
       [78, 379],
-      [86, 231],
-      [105, 144],
-      [127, 142],
-      [144, 158],
-      [125, 207],
-      [115, 215],
+      [82, 314],
+      [107, 314],
       [101, 379],
       [143, 383],
       [164, 404],
@@ -125,7 +123,6 @@ const fixtures = [
       [26, 426],
       [38, 391],
     ],
-    windowOccluder: true,
     z: 58,
     thickness: 20,
   },
@@ -167,7 +164,7 @@ function plateGeometry(points, thickness) {
   return geometry;
 }
 
-function Surface({ points, z, thickness = 3, texture, alphaMap = null, ...events }) {
+function Surface({ points, z, thickness = 3, texture, ...events }) {
   const geometry = useMemo(
     () => plateGeometry(points, thickness),
     [points, thickness],
@@ -178,8 +175,6 @@ function Surface({ points, z, thickness = 3, texture, alphaMap = null, ...events
       <meshBasicMaterial
         attach="material-0"
         map={texture}
-        alphaMap={alphaMap}
-        alphaTest={alphaMap ? 0.5 : 0}
         toneMapped={false}
       />
       <meshStandardMaterial
@@ -305,10 +300,7 @@ function Pad({ index, enabled, toggle, setCursor, reduced }) {
 }
 
 function Desk({ mix, performing, reduced, onReady, backdrop }) {
-  const [texture, windowForeground] = useLoader(THREE.TextureLoader, [
-    plateURL,
-    "/studio/window-foreground.png",
-  ]);
+  const texture = useLoader(THREE.TextureLoader, plateURL);
   texture.colorSpace = THREE.SRGBColorSpace;
   const { gl, camera, invalidate } = useThree();
   const drift = useRef({ x: 0, y: 0 });
@@ -383,8 +375,8 @@ function Desk({ mix, performing, reduced, onReady, backdrop }) {
         color="#ffddbe"
         intensity={1.6}
       />
-      {fixtures.map(({ windowOccluder, ...part }, i) => (
-        <Surface key={i} {...part} texture={texture} alphaMap={windowOccluder ? windowForeground : null} />
+      {fixtures.map((part, i) => (
+        <Surface key={i} {...part} texture={texture} />
       ))}
       <SpeakerCone
         x={346}

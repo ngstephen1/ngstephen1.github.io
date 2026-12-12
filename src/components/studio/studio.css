@@ -48,6 +48,7 @@ body:has(.studio-home) > div:last-of-type {
     no-repeat;
 }
 .studio-window-leaves,
+.studio-window-details,
 .studio-sunset-window {
   position: absolute;
   inset: 0 auto auto 0;
@@ -67,11 +68,12 @@ body:has(.studio-home) > div:last-of-type {
   mask-composite: intersect;
 }
 .studio-sunset-window[data-playing] ~ .studio-window-leaves,
+.studio-sunset-window[data-playing] ~ .studio-window-details,
 .studio-sunset-window[data-playing] {
   opacity: 1;
 }
 @media (prefers-reduced-motion: reduce) {
-  .studio-sunset-window, .studio-window-leaves { display: none; }
+  .studio-sunset-window, .studio-window-details, .studio-window-leaves { display: none; }
 }
 /* Subtract the photographed foreground so the sash passes behind the vine and sill. */
 .studio-window-glazing {
