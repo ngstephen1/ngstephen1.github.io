@@ -12,7 +12,11 @@
         <path d="M105 216.6C111 216.6 119 215.7 123.3 218Q125.2 218.5 125.8 222
                  Q126.2 223.2 129 223.2H139V249Q130 244 126 243.5
                  C120.6 247.2 113.4 246.3 105 243Z"/>
-        <path d="M0 295.5L130 302.1V352H0Z"/>
+        <!-- Leave a few pixels of surf behind the photographed sill and cabinet
+             bevel. Their soft outer contours are in window-details.webp. -->
+        <path d="M0 299.5L131 306V352H0Z"/>
+        <path d="M222 305.5H251Q258 287.5 269 287.5
+                 Q301 287 352 289.5L425 291.5Q441 292 447 309H504V352H222Z"/>
       </g>
     </mask>
   </defs>

@@ -46,15 +46,20 @@ const fixtures = [
     thickness: 12,
   },
   {
+    // The window foreground draws the left cabinet's bevel against the surf.
+    // Keep the parallax mesh inside that contour at either end of its travel.
     points: [
-      [255, 286],
-      [427, 289],
-      [440, 299],
+      [251, 303],
+      [258, 292],
+      [268, 287],
+      [425, 291],
+      [436, 297],
+      [440, 305],
       [443, 547],
       [434, 560],
       [250, 561],
       [245, 552],
-      [244, 305],
+      [245, 314],
     ],
     z: 123,
     thickness: 28,
