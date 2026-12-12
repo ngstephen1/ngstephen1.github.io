@@ -88,7 +88,7 @@ export default function DeskControls({
         : "Play " + mix.song;
   return (
     <>
-      {dim && <div className="desk-lamp-shade" />}
+      <div className="desk-lamp-shade" data-dim={dim} aria-hidden="true" />
       {target("Desk lamp", 1466, 202, 169, 168, () => setDim((v) => !v), !dim)}
       <Speakers mix={mix} playback={playback} note={performanceNote} />
       {target(

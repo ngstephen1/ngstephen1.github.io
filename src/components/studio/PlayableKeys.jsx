@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { memo, useEffect, useLayoutEffect, useRef } from "react";
+import { bindPiano } from "./pianoPlaying";
 import { fitPitch } from "./duetMusic";
 
 // Divisions between white keys in the 1672 × 941 desk photo, from left to right.
@@ -29,33 +30,59 @@ const divisions = [
   { back: 1265, front: 1329 },
 ];
 
-function whiteEdge({ back, black, seam, front }, side) {
-  const edge = black
-    ? [`${black[side]},778`, `${black[side + 2]},814`, `${seam},814`]
-    : [`${back},778`];
-  return [...edge, `${front},836`, `${front},860`];
+// The detailed instrument has a more overhead perspective. Both views share
+// the same layout function for the moving surfaces and fixed hit polygons.
+function overhead(index) {
+  const front = index * 50;
+  const back = 20 + front * 0.96;
+  const seam = back + (front - back) * 0.62;
+  return divisions[index].black
+    ? { front, seam, black: [back - 13, back + 13, seam - 14, seam + 14] }
+    : { front, back };
 }
 
-const naturals = [0, 2, 4, 5, 7, 9, 11];
-const keys = [];
-const sharps = [];
-for (let i = 0; i < divisions.length - 1; i++) {
-  const note = 48 + 12 * Math.floor(i / 7) + naturals[i % 7];
-  const left = whiteEdge(divisions[i], 1);
-  const right = whiteEdge(divisions[i + 1], 0);
-  keys.push({
-    note,
-    points: [...left, ...right.reverse()].join(" "),
-  });
-  const black = divisions[i + 1].black;
-  if (black) {
-    const [backLeft, backRight, tipLeft, tipRight] = black;
-    sharps.push({
-      note: note + 1,
-      points: `${backLeft},778 ${backRight},778 ${tipRight},814 ${tipLeft},814`,
-    });
+function keyLayout(close) {
+  const edges = close ? divisions.map((_, i) => overhead(i)) : divisions;
+  const [rear, tip, lip, floor] = close ? [0, 126, 204, 230] : [778, 814, 836, 860];
+  const naturals = [0, 2, 4, 5, 7, 9, 11];
+  const white = [], black = [];
+  function edge({ back, black, seam, front }, side) {
+    return black
+      ? [[black[side], rear], [black[2 + side], tip], [seam, tip], [front, lip]]
+      : [[back, rear], [front, lip]];
   }
+  function shape(note, left, right, sharp) {
+    const join = sharp ? tip - (close ? 17 : 7) : lip;
+    const bottom = sharp ? tip : floor;
+    const x = left.at(-1)[0], y = right.at(-1)[0];
+    const front = [[x, bottom], [y, bottom]];
+    const outline = [...left, ...front, ...right.slice().reverse()];
+    // The hidden shoulder continues underneath the neighbouring black key.
+    const shoulder = (side) => side.length === 4
+      ? [[(side[0][0] + side[2][0]) / 2, rear], side[2], side[3]]
+      : [side[0], [side[1][0], join]];
+    return {
+      note, sharp, join, rear,
+      face: [[x, join], ...front, [y, join]].join(" "),
+      top: [...shoulder(left), ...shoulder(right).reverse()].join(" "),
+      edge: [x, y],
+      points: outline.join(" "),
+    };
+  }
+  for (let i = 0; i < edges.length - 1; i++) {
+    const note = 48 + 12 * Math.floor(i / 7) + naturals[i % 7];
+    const a = edges[i], b = edges[i + 1];
+    white.push(shape(note, edge(a, 1), edge(b, 0), false));
+    if (b.black) {
+      const [l, r, u, v] = b.black;
+      black.push(shape(note + 1, [[l, rear], [u, tip]], [[r, rear], [v, tip]], true));
+    }
+  }
+  return [...white, ...black];
 }
+
+const desk = keyLayout(false);
+const overheadKeys = keyLayout(true);
 const typingKeys = "AWSEDFTGYHUJKOLP";
 const keyboardNotes = new Map(
   Array.from(typingKeys, (letter, i) => [`Key${letter}`, 60 + i]),
@@ -66,18 +93,83 @@ function keyLabel(note) {
   const letter = typingKeys[note - 60];
   return letter ? `${name} · ${letter} key` : name;
 }
-const allKeys = [...keys, ...sharps];
-const keyClasses = {
-  player: "sounding",
-  reply: "answering",
-  intro: "sounding intro-key",
+// The reflections run from the felt at the back to the rounded front edge.
+const materials = {
+  ivory: ["#74605b", "#dfc7b6", "#f6e5d0", "#ebd7bf", "#ffedcf"],
+  face: ["#d8bda5", "#c1a48a", "#b09788", "#988173", "#675146"],
+  ebony: ["#0b090f", "#221f26", "#302938", "#17141b", "#51465b"],
+  tip: ["#44394c", "#1a151b", "#0e0b0f", "#08070c", "#151118"],
+  bevel: ["#7c492247", "#fff3d737", "#fff6df08", "#371c2266", "#271417a1"],
+  gloss: ["#e7c8b976", "#e0cbff22", "#a99cc400", "#000000d9", "#1a111e"],
 };
+function Materials({ prefix }) {
+  return (
+    <defs>
+      {Object.entries(materials).map(([name, colors]) => (
+        <linearGradient id={prefix + name} key={name} x1="0" y1="0" x2={name === "bevel" || name === "gloss" ? 1 : 0} y2={name === "bevel" || name === "gloss" ? 0 : 1}>
+          {colors.map((shade, i) => (
+            <stop key={shade} stopColor={shade} offset={[0, 0.08, 0.57, 0.96, 1][i]} />
+          ))}
+        </linearGradient>
+      ))}
+    </defs>
+  );
+}
 
-export default function PlayableKeys({ duet, notes, settle, octave }) {
+const KeySurface = memo(function KeySurface({ shape, close, role, prefix }) {
+  const { sharp, top, face, join, rear, edge } = shape;
+  const travel = sharp ? (close ? 8 : 4) : (close ? 12 : 6);
+  const fill = (name) => "url(#" + prefix + name + ")";
+  return (
+    <g
+      className={sharp ? "key-surface ebony" : "key-surface"}
+      data-role={role}
+      style={{
+        "--hinge": rear + "px",
+        "--travel": travel + "px",
+        "--dip": 1 + travel / (join - rear),
+      }}
+    >
+      <polygon className="key-cast" points={shape.points} />
+      <polygon className="key-face" points={face} fill={fill(sharp ? "tip" : "face")} />
+      <g className="key-top">
+        <polygon points={top} fill={fill(sharp ? "ebony" : "ivory")} />
+        {close && <polygon points={top} fill={fill(sharp ? "gloss" : "bevel")} />}
+        <line x1={edge[0] + 1} x2={edge[1] - 1} y1={join} y2={join} />
+        <polygon className="key-light" points={top} />
+      </g>
+    </g>
+  );
+});
+
+export default function PlayableKeys({ duet, notes, settle, octave, bank = null }) {
+  const close = bank !== null;
   const bed = useRef(null);
-  const activePointers = useRef(new Set());
+  // End each narrow bank on a white-key boundary, with no cropped sharps.
+  const bankWidth = bank === 14 ? 300 : 350;
+  const layout = !close ? desk : bank < 0 ? overheadKeys : overheadKeys.filter(
+    key => key.edge[0] >= bank * 50 && key.edge[1] <= bank * 50 + bankWidth,
+  );
+  const prefix = close ? "close-" : "desk-";
   useLayoutEffect(() => {
-    bed.current.pianoReady = true;
+    const element = bed.current;
+    const player = {
+      press(id, key, strength) {
+        settle();
+        duet.keyDown(id, Number(key.dataset.note), octave, strength);
+      },
+      lift: (id) => duet.finishKeyGesture(id),
+      cancel: (id) => duet.keyUp(id),
+    };
+    element.pianoController ??= bindPiano(element, player);
+    element.pianoController.configure(player);
+  }, [duet, octave, settle]);
+  useLayoutEffect(() => {
+    const element = bed.current;
+    return () => {
+      element.pianoController?.dispose();
+      delete element.pianoController;
+    };
   }, []);
 
   useEffect(() => {
@@ -87,10 +179,13 @@ export default function PlayableKeys({ duet, notes, settle, octave }) {
         note == null || event.defaultPrevented || event.isComposing ||
         event.metaKey || event.ctrlKey || event.altKey || event.shiftKey
       ) return;
-      const background =
-        event.target === document.body || event.target === document.documentElement;
-      if (event.target !== bed.current && !background) return;
-      if (document.querySelector('dialog[open], [role="dialog"], [aria-expanded="true"]')) return;
+      if (close) {
+        if (!bed.current.closest("dialog[open]")?.contains(event.target)) return;
+      } else {
+        const background = event.target === document.body || event.target === document.documentElement;
+        if (event.target !== bed.current && !background && !event.target.closest(".piano-housing")) return;
+        if (document.querySelector('dialog[open], [role="dialog"], [aria-expanded="true"]')) return;
+      }
       event.preventDefault();
       if (event.repeat) return;
       bed.current.focus({ preventScroll: true });
@@ -101,103 +196,37 @@ export default function PlayableKeys({ duet, notes, settle, octave }) {
       if (keyboardNotes.has(event.code)) duet.finishKeyGesture(event.code);
     }
     window.addEventListener("keydown", keyDown);
-    window.addEventListener("keyup", keyUp);
+    if (!close) window.addEventListener("keyup", keyUp);
     return () => {
       window.removeEventListener("keydown", keyDown);
       window.removeEventListener("keyup", keyUp);
     };
-  }, [duet, octave, settle]);
+  }, [duet, octave, settle, close]);
 
   const pressed = new Map();
   for (const n of notes) {
-    if (n.part === "keys")
-      pressed.set(n.keyNote ?? fitPitch(n.pitch, 48, 81), keyClasses[n.role]);
-  }
-  function play(id, note) {
-    if (note == null) {
-      duet.keyUp(id);
-      return;
-    }
-    settle();
-    duet.keyDown(id, note, octave);
-  }
-  function noteAt(target) {
-    const n = target?.closest?.("[data-note]")?.dataset.note;
-    return n == null ? null : Number(n);
-  }
-  function cancelPointer(e) {
-    activePointers.current.delete(e.pointerId);
-    duet.keyUp(e.pointerId);
+    if (n.part === "keys" && !n.lifted) pressed.set(n.keyNote ?? fitPitch(n.pitch, 48, 81), n.role);
   }
   return (
     <svg
       ref={bed}
       className="studio-keybed"
-      viewBox="0 0 1672 941"
+      data-close={close || undefined}
+      viewBox={close ? (bank < 0 ? "0 0 1000 230" : bank * 50 + " 0 " + bankWidth + " 230") : "0 0 1672 941"}
+      preserveAspectRatio="none"
       tabIndex={0}
       role="group"
       aria-label="Playable piano. Click or tap a key, slide to play several, or use A W S E D F T G Y H U J K O L P on your keyboard."
-      onBlur={() => duet.releaseTypingKeys()}
-      onPointerDown={(e) => {
-        const note = noteAt(e.target);
-        if (note == null || e.button !== 0) return;
-        e.preventDefault();
-        e.currentTarget.focus({ preventScroll: true });
-        activePointers.current.add(e.pointerId);
-        play(e.pointerId, note);
-        e.target.closest("[data-note]").setPointerCapture(e.pointerId);
-      }}
-      onPointerMove={(e) => {
-        if (activePointers.current.has(e.pointerId)) {
-          const hit = document.elementFromPoint(e.clientX, e.clientY);
-          play(e.pointerId, noteAt(hit));
-        }
-      }}
-      onPointerUp={(e) => {
-        if (activePointers.current.delete(e.pointerId)) {
-          e.currentTarget.lastPianoRelease = e.timeStamp;
-        }
-        duet.finishKeyGesture(e.pointerId);
-      }}
-      onClick={(e) => {
-        const note = noteAt(e.target);
-        if (note == null) return;
-        // WebKit can give the compatibility click a different pointer ID.
-        const up = e.currentTarget.lastPianoRelease;
-        delete e.currentTarget.lastPianoRelease;
-        if (up != null && Math.abs(e.timeStamp - up) < 500) return;
-        // Click-only activation also covers a press that spanned hydration.
-        const tap = Symbol();
-        e.currentTarget.focus({ preventScroll: true });
-        play(tap, note);
-        duet.finishKeyGesture(tap);
-      }}
-      onLostPointerCapture={cancelPointer}
-      onPointerCancel={cancelPointer}
     >
-      <defs>
-        <pattern
-          id="pressed-key-surface"
-          width="1672"
-          height="941"
-          patternUnits="userSpaceOnUse"
-        >
-          <image
-            href="/studio/producer-desk-sunset.webp"
-            y="3"
-            width="1672"
-            height="941"
-          />
-        </pattern>
-      </defs>
-      <rect className="keybed-focus-light" aria-hidden="true" x="512" y="757" width="18" height="4" rx="2" />
-      {allKeys.map(({ note, points }) => (
-        <polygon
-          key={note}
-          points={points}
-          data-note={note}
-          className={pressed.get(note) ?? ""}
-        >
+      <Materials prefix={prefix} />
+      <g className="key-surfaces" aria-hidden="true">
+        {layout.map((shape) => (
+          <KeySurface key={shape.note} shape={shape} close={close} role={pressed.get(shape.note)} prefix={prefix} />
+        ))}
+      </g>
+      {!close && <rect className="keybed-focus-light" aria-hidden="true" x="512" y="757" width="18" height="4" rx="2" />}
+      {layout.map(({ note, points }) => (
+        <polygon key={note} points={points} data-note={note} className={pressed.has(note) ? "sounding" : ""}>
           <title>{keyLabel(note)}</title>
         </polygon>
       ))}

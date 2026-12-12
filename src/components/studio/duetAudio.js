@@ -8,6 +8,10 @@ export class DuetAudio {
       new Float32Array(7),
       new Float32Array([0, 1, 0.32, 0.18, 0.09, 0.04, 0.015]),
     );
+    this.hammerWave = ctx.createPeriodicWave(
+      new Float32Array(11),
+      new Float32Array([0, 0.2, 0.32, -0.23, 0.55, -0.12, 0.13, 0.22, 0.13, 0.05, 0.06]),
+    );
     this.output = ctx.createDynamicsCompressor();
     this.output.connect(input);
     const body = ctx.createBiquadFilter();
@@ -41,14 +45,42 @@ export class DuetAudio {
     return at;
   }
 
+  // A shared stereo room, created only when the first reply is scheduled.
+  // Different early reflection times on each side widen the quiet decay.
+  replyRoom() {
+    if (this.room) return this.room;
+    const ctx = this.ctx;
+    const rate = ctx.sampleRate;
+    const impulse = ctx.createBuffer(2, Math.ceil(rate * 0.82), rate);
+    let seed = 5731;
+    for (let channel = 0; channel < 2; channel++) {
+      const data = impulse.getChannelData(channel);
+      let low = 0;
+      for (let i = Math.floor(rate * 0.036); i < data.length; i++) {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        low = low * 0.73 + (seed / 2147483648 - 1) * 0.27;
+        data[i] = low * Math.exp(-7.6 * i / rate) * Math.sqrt(44100 / rate) * 0.025;
+      }
+      data[Math.round(rate * (0.019 + channel * 0.005))] = 0.17;
+      data[Math.round(rate * (0.041 - channel * 0.007))] = -0.094;
+    }
+    this.room = ctx.createConvolver();
+    this.room.normalize = false;
+    this.room.buffer = impulse;
+    this.room.connect(this.output);
+    return this.room;
+  }
+
   // A pluck excites a short delay line. Loss on each round trip makes bright
   // harmonics die out first, leaving a ringing fundamental after the pick attack.
-  pluckedString(pitch) {
+  pluckedString(pitch, brightness) {
     const ctx = this.ctx;
     const frequency = 440 * 2 ** ((pitch - 69) / 12);
     const period = Math.round(ctx.sampleRate / frequency - 0.5);
     const rate = (frequency * (period + 0.5)) / ctx.sampleRate;
     const ring = new Float32Array(period);
+    // Plucking near a fixed end excites more upper partials.
+    const point = 0.29 - 0.235 * brightness;
     let seed = pitch * 173 + 19;
     let noise = 0,
       mean = 0;
@@ -56,8 +88,8 @@ export class DuetAudio {
       seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
       noise = noise * 0.45 + (seed / 2147483648 - 1) * 0.55;
       const phase = i / period;
-      const displacement = phase < 0.19 ? phase / 0.19 : (1 - phase) / 0.81;
-      ring[i] = 0.82 * (2 * displacement - 1) + 0.26 * noise;
+      const displacement = phase < point ? phase / point : (1 - phase) / (1 - point);
+      ring[i] = 0.82 * (2 * displacement - 1) + (0.12 + brightness * 0.23) * noise;
       mean += ring[i];
     }
     for (let i = 0; i < period; i++) ring[i] -= mean / period;
@@ -81,18 +113,23 @@ export class DuetAudio {
     return { buffer, rate };
   }
 
-  sound({ part, pitch, at, length, strength, role, stopAt = Infinity }, ended) {
+  sound({ part, pitch, at, length, strength, role, along = 0.72, stopAt = Infinity }, ended) {
     const ctx = this.ctx,
       guitar = part === "guitar",
       bass = part === "bass";
-    let source;
+    const zone = Math.round(Math.max(0, Math.min(1, (along - 0.48) / 0.46)) * 7);
+    const brightness = zone / 7;
+    let source, hammer;
     const tone = ctx.createBiquadFilter();
     tone.type = "lowpass";
     tone.Q.value = 0.55;
     if (guitar) {
-      if (!this.strings.has(pitch))
-        this.strings.set(pitch, this.pluckedString(pitch));
-      const { buffer, rate } = this.strings.get(pitch);
+      const key = pitch * 8 + zone;
+      if (!this.strings.has(key)) {
+        if (this.strings.size >= 32) this.strings.delete(this.strings.keys().next().value);
+        this.strings.set(key, this.pluckedString(pitch, brightness));
+      }
+      const { buffer, rate } = this.strings.get(key);
       source = ctx.createBufferSource();
       source.buffer = buffer;
       source.playbackRate.value = rate;
@@ -101,24 +138,43 @@ export class DuetAudio {
       if (bass) source.type = "triangle";
       else source.setPeriodicWave(this.pianoWave);
       source.frequency.value = 440 * 2 ** ((pitch - 69) / 12);
+      if (!bass) {
+        // The brighter hammer partials die away before the main string.
+        hammer = ctx.createOscillator();
+        hammer.setPeriodicWave(this.hammerWave);
+        hammer.frequency.value = source.frequency.value * 1.003;
+        const attack = ctx.createGain();
+        attack.gain.setValueAtTime(0.36 * strength ** 2, at);
+        attack.gain.setTargetAtTime(0, at + 0.009, 0.084);
+        hammer.connect(attack).connect(tone);
+        hammer.start(at);
+        hammer.stop(Math.min(at + 0.5, stopAt));
+      }
     }
     const gain = ctx.createGain();
     const peak = (bass ? 0.16 : role === "reply" ? 0.22 : 0.33) * strength;
     gain.gain.setValueAtTime(0, at);
     gain.gain.linearRampToValueAtTime(peak, at + (bass ? 0.025 : 0.006));
-    tone.frequency.setValueAtTime(bass ? 450 : 1500 + 5900 * strength, at);
+    const cutoff = guitar ? 1450 + 6500 * brightness : 940 + 6500 * strength ** 2;
+    tone.frequency.setValueAtTime(bass ? 450 : cutoff, at);
     tone.frequency.setTargetAtTime(
-      bass ? 180 : guitar ? 1700 : 2600,
+      bass ? 180 : guitar ? 1200 + 1300 * brightness : 1150 + 1200 * strength,
       at + 0.03,
       0.22,
     );
-    if (!guitar) gain.gain.setTargetAtTime(peak * 0.38, at + 0.04, 0.35);
+    if (!guitar) {
+      gain.gain.setTargetAtTime(peak * 0.38, at + 0.04, 0.35);
+      if (!bass && (length == null || length > 0.65))
+        gain.gain.setTargetAtTime(0, at + 0.65, 1.8);
+    }
+    if (role === "reply") gain.connect(this.replyRoom());
     source
       .connect(tone)
       .connect(gain)
       .connect(guitar ? this.body : this.output);
     source.onended = () => {
       source.disconnect();
+      hammer?.disconnect();
       tone.disconnect();
       gain.disconnect();
       ended();
@@ -142,12 +198,15 @@ export class DuetAudio {
         gain.gain.cancelScheduledValues(releaseAt);
         gain.gain.setValueAtTime(at > releaseAt ? 0 : value, releaseAt);
       }
-      gain.gain.setTargetAtTime(0, releaseAt, 0.014);
-      source.stop(Math.min(releaseAt + 0.09, stopAt));
+      const decay = !guitar && !bass && role === "player" ? 0.038 : 0.014;
+      gain.gain.setTargetAtTime(0, releaseAt, decay);
+      // A canceled future attack must stay silent even on older WebKit.
+      source.stop(Math.min(releaseAt < at ? releaseAt : releaseAt + 6 * decay, stopAt));
     };
   }
   dispose() {
     this.waiting.length = 0;
+    this.room?.disconnect();
     this.body.disconnect();
     this.output.disconnect();
     this.strings.clear();

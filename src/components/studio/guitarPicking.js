@@ -24,11 +24,11 @@ export function bindGuitarPicking(element, settings) {
 
   function stringAt(point, pitches) {
     const string = Math.round(point.across);
-    return onString(point.along) && string >= 0 && string < pitches.length ? string : null;
+    return !point.bridge && onString(point.along) && string >= 0 && string < pitches.length ? string : null;
   }
 
-  function pick(stroke, string, strength, time) {
-    if (!settings.pluck(string, stroke.pitches[string], strength, stroke, time)) return;
+  function pick(stroke, string, strength, time, along) {
+    if (!settings.pluck(string, stroke.pitches[string], strength, stroke, time, along)) return;
     stroke.lastString = string;
     stroke.played = true;
   }
@@ -58,7 +58,7 @@ export function bindGuitarPicking(element, settings) {
     const string = stringAt(point, stroke.pitches);
     if (string !== null) {
       const strength = event.pointerType === "pen" ? 0.55 + event.pressure * 0.6 : 0.78;
-      pick(stroke, string, strength, event.timeStamp);
+      pick(stroke, string, strength, event.timeStamp, point.along);
     }
   }
 
@@ -77,9 +77,11 @@ export function bindGuitarPicking(element, settings) {
         const string = direction > 0 ? i : stroke.pitches.length - 1 - i;
         const t = (string - direction * 0.16 - previous.across) / delta;
         if (t <= 0 || t > 1 || string === stroke.lastString) continue;
-        if (onString(previous.along + (point.along - previous.along) * t)) {
+        const along = previous.along + (point.along - previous.along) * t;
+        const onBridge = settings.bridgeStart != null && along > settings.bridgeStart;
+        if (!onBridge && onString(along)) {
           const time = stroke.time + t * (event.timeStamp - stroke.time);
-          pick(stroke, string, Math.min(1.15, 0.52 + speed * 0.32), time);
+          pick(stroke, string, Math.min(1.15, 0.52 + speed * 0.32), time, along);
         }
       }
     }
@@ -102,9 +104,10 @@ export function bindGuitarPicking(element, settings) {
     if (!stroke) return;
     travel(event, stroke);
     if (stroke.travel && !stroke.muted) {
-      const string = stringAt(settings.locate(event), stroke.pitches);
+      const point = settings.locate(event);
+      const string = stringAt(point, stroke.pitches);
       if (string !== null && string !== stroke.lastString) {
-        pick(stroke, string, 0.78, event.timeStamp);
+        pick(stroke, string, 0.78, event.timeStamp, point.along);
       }
     }
     if (stroke.played) settings.unlock();
@@ -142,7 +145,7 @@ export function bindGuitarPicking(element, settings) {
     const string = stringAt(point, settings.pitches);
     if (point.bridge) settings.damp();
     else if (string !== null) {
-      settings.pluck(string, settings.pitches[string], 0.78, {}, event.timeStamp);
+      settings.pluck(string, settings.pitches[string], 0.78, {}, event.timeStamp, point.along);
     } else settings.onBodyTap?.();
   }
 

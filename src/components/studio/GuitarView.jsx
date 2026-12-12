@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { limit, noteName, stringNames, tuning } from "./duetMusic";
-import GuitarSoundboard from "./GuitarSoundboard";
+import GuitarSoundboard, { Wires } from "./GuitarSoundboard";
 import useGuitarPicking from "./useGuitarPicking";
 import { deskGuitarLayout, locateDeskString } from "./guitarPicking";
 
@@ -86,6 +86,7 @@ export function DeskGuitar({ duet, frets, notes, onPickup }) {
     <button
       type="button"
       className="desk-guitar"
+      tabIndex={0}
       ref={guitar}
       aria-label="Pick up the acoustic guitar"
       aria-describedby="desk-guitar-help"
@@ -116,14 +117,11 @@ export function DeskGuitar({ duet, frets, notes, onPickup }) {
                C100 608 78 640 90 677 Q45 684 0 682 Z"
           />
         </svg>
+        <Wires desk notes={notes} />
         {deskStrings.map((style, i) => {
-          const note = notes.findLast(
-            (n) => n.part === "guitar" && n.string === i,
-          );
           return (
             <i
-              key={note?.role === "intro" ? note.id : i}
-              data-role={note?.role}
+              key={i}
               style={style}
             />
           );
@@ -341,6 +339,7 @@ export default function GuitarView({ duet, state, fingering, setFingering, onClo
             <button
               type="button"
               className="guitar-return"
+              tabIndex={0}
               onClick={returnToDesk}
             >
               ← Back to desk

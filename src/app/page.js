@@ -1,4 +1,5 @@
 import StudioHome from "@/components/studio/StudioHome";
+import { bindPiano } from "@/components/studio/pianoPlaying";
 import { DuetAudio } from "@/components/studio/duetAudio";
 import { initialChord, tuning } from "@/components/studio/duetMusic";
 import { bindGuitarPicking, deskGuitarLayout, locateDeskString } from "@/components/studio/guitarPicking";
@@ -9,7 +10,7 @@ const desk = {
   layout: deskGuitarLayout,
   pitches: tuning.map((pitch, string) => pitch + initialChord.shape[string]),
 };
-const firstInstruments = `(${listenBeforeHydration})(${DuetAudio}, ${bindGuitarPicking}, ${locateDeskString}, ${JSON.stringify(desk)});`;
+const firstInstruments = `(${listenBeforeHydration})(${DuetAudio}, ${bindPiano}, ${bindGuitarPicking}, ${locateDeskString}, ${JSON.stringify(desk)});`;
 
 export default function Home() {
   return (

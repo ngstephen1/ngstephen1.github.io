@@ -2,11 +2,11 @@ export const initialStudioVolume = 0.52;
 
 // Runs in the exported HTML so the photographed instruments sound on first paint.
 // React adopts the audio graph, ringing strings and any pointer already in flight.
-export function listenBeforeHydration(AudioEngine, bindGuitar, locateString, config) {
+export function listenBeforeHydration(AudioEngine, bindPiano, bindGuitar, locateString, config) {
   const studio = document.querySelector(".studio-home");
   const bed = studio?.querySelector(".studio-keybed");
   const guitar = studio?.querySelector(".desk-guitar");
-  if (!bed || !guitar || bed.pianoReady || guitar.startupGuitar) return;
+  if (!bed || !guitar || bed.pianoController || guitar.startupGuitar) return;
   const surface = guitar.querySelector("svg");
   const wires = guitar.querySelectorAll(".desk-guitar-surface i");
   const ringing = new Map();
@@ -27,72 +27,44 @@ export function listenBeforeHydration(AudioEngine, bindGuitar, locateString, con
     return audio;
   }
 
-  function strike(key) {
-    if (!key) return;
-    try {
+  const held = new Map();
+  function releaseKey(id, cancel = false) {
+    const voice = held.get(id);
+    if (!voice) return;
+    held.delete(id);
+    voice.light?.cancel();
+    if (!cancel) audio.whenRunning();
+    voice.release(cancel ? ctx.currentTime : Math.max(ctx.currentTime, voice.spec.at + 0.16));
+  }
+  bed.pianoController = bindPiano(bed, {
+    press(id, key, strength) {
       if (!getAudio()) return;
       audio.whenRunning();
-      const at = ctx.currentTime;
-      const release = audio.sound({
-        part: "keys", pitch: Number(key.dataset.note), role: "player", strength: 0.82, at,
-      }, () => {});
-      key.animate?.(
-        [
-          { fill: "var(--key-strike)", stroke: "var(--key-gold)" },
-          { fill: "transparent", stroke: "transparent" },
-        ],
-        220,
+      const pitch = Number(key.dataset.note);
+      const spec = { part: "keys", keyNote: pitch, pitch, role: "player", strength, at: ctx.currentTime };
+      const voice = { spec, pointer: id };
+      voice.release = audio.sound(spec, () => voice.ended?.());
+      held.set(id, voice);
+      voice.light = key.animate?.(
+        [{ fill: "#ffdea870" }, { fill: "#ffdea82b" }],
+        { duration: 180, fill: "forwards" },
       );
-      return () => release(Math.max(ctx.currentTime, at + 0.16));
-    } catch {
-      return null;
-    }
-  }
-  function press(event) {
-    if (event.button !== 0 || event.pointerType !== "mouse") return;
-    const release = strike(event.target.closest?.("[data-note]"));
-    if (!release) return;
-    event.stopPropagation();
-    const capture = new AbortController();
-    const finish = (up) => {
-      if (up.pointerId != null && up.pointerId !== event.pointerId) return;
-      capture.abort();
-      if (up.type === "pointerup") audio.whenRunning();
-      release();
-      if (up.type === "pointerup") bed.lastPianoRelease = up.timeStamp;
-    };
-    for (const type of ["pointerup", "pointercancel", "blur", "pagehide"]) {
-      window.addEventListener(type, finish, {
-        capture: type === "pointerup" || type === "pointercancel",
-        signal: capture.signal,
-      });
-    }
-  }
-  function click(event) {
-    const up = bed.lastPianoRelease;
-    delete bed.lastPianoRelease;
-    if (up != null && Math.abs(event.timeStamp - up) < 500) {
-      event.stopPropagation();
-      return;
-    }
-    const release = strike(event.target.closest?.("[data-note]"));
-    if (release) {
-      release();
-      event.stopPropagation();
-    }
-  }
+    },
+    lift: (id) => releaseKey(id),
+    cancel: (id) => releaseKey(id, true),
+  });
 
-  function pluck(string, pitch, strength, stroke, inputTime) {
+  function pluck(string, pitch, strength, stroke, inputTime, along) {
     try {
       if (!getAudio()) return false;
       audio.whenRunning(() => {
         if (stroke.cancelled) return;
         if (liveDuet) {
-          liveDuet.pluck(string, pitch, strength, stroke, inputTime);
+          liveDuet.pluck(string, pitch, strength, stroke, inputTime, along);
           return;
         }
         const at = audio.pluckTime(stroke, inputTime);
-        const spec = { part: "guitar", role: "player", string, pitch, strength, at };
+        const spec = { part: "guitar", role: "player", string, pitch, strength, at, along };
         ringing.get(string)?.release(at);
         const voice = { spec };
         voice.release = audio.sound(spec, () => {
@@ -102,7 +74,7 @@ export function listenBeforeHydration(AudioEngine, bindGuitar, locateString, con
         ringing.set(string, voice);
         voice.light = wires[string].animate?.(
           [
-            { opacity: 1, backgroundColor: "#ffe1a8" },
+            { opacity: 1, backgroundColor: "#b3ffe6" },
             { opacity: 0, backgroundColor: "transparent" },
           ],
           { delay: Math.max(0, at - ctx.currentTime) * 1000, duration: 550 },
@@ -139,8 +111,6 @@ export function listenBeforeHydration(AudioEngine, bindGuitar, locateString, con
     event.stopPropagation();
     speakerRequested = !speakerRequested;
   }, { ...options, capture: true });
-  bed.addEventListener("pointerdown", press, options);
-  bed.addEventListener("click", click, options);
   window.addEventListener("blur", silence, options);
   window.addEventListener("pagehide", silence, options);
   document.addEventListener("visibilitychange", () => {
@@ -150,7 +120,11 @@ export function listenBeforeHydration(AudioEngine, bindGuitar, locateString, con
     startup.abort();
     delete studio.takeInstruments;
     liveDuet = duet;
-    if (audio) duet.adoptInstruments({ ctx, master }, audio, ringing.values());
+    if (audio) duet.adoptInstruments({ ctx, master }, audio, [
+      ...ringing.values(), ...held.values(),
+    ].sort((a, b) => a.spec.at - b.spec.at));
+    held.clear();
+    ringing.clear();
     return speakerRequested;
   };
 }

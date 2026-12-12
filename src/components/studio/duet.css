@@ -45,21 +45,17 @@
   background: linear-gradient(transparent 5%, #e6bc8477 34%, #fff2cb 53%, #d6ad7544 78%, transparent);
   pointer-events: none;
 }
-.desk-guitar i[data-role] {
-  opacity: 1;
-  background: #ffe1a8;
-  box-shadow: 0 0 5px 1px #f9b270;
-}
-.desk-guitar i[data-role="reply"] {
-  background: #c1ffea;
-  box-shadow: 0 0 6px 1px #73cebf;
+.desk-guitar-surface .guitar-wires {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
 }
 @media (prefers-reduced-motion: no-preference) {
   .desk-guitar-surface svg,
-  .desk-guitar i:not([data-role]) {
+  .desk-guitar i {
     transition: opacity 140ms ease-out;
   }
-  .desk-guitar i:not([data-role]) {
+  .desk-guitar i {
     background-size: 100% 155%;
     background-position-y: calc(100% * var(--guitar-light));
   }
@@ -77,12 +73,6 @@
     inset: 31% 0 0;
     pointer-events: auto;
   }
-}
-.studio-keybed polygon.answering {
-  fill: url(#pressed-key-surface);
-  stroke: #a1efd8;
-  stroke-width: 1.8px;
-  filter: drop-shadow(0 0 4px #79d7ba);
 }
 .duet-switch {
   display: inline-flex;
@@ -132,14 +122,18 @@
   border: 1px solid #756052;
   border-radius: 18px;
   color: #f7ebdf;
-  background: #211c20;
+  background:
+    radial-gradient(ellipse at 4% 10%, #e0ab7620, transparent 43%),
+    radial-gradient(ellipse at 104% 85%, #a7765126, transparent 41%),
+    linear-gradient(135deg, #281e23, #1d1822 73%);
   color-scheme: dark;
   box-shadow:
     inset 0 1px #c8a47a38,
     0 22px 85px #100811bd;
 }
 .guitar-dialog::backdrop {
-  background: #120d18c7;
+  background: #120d189c;
+  backdrop-filter: blur(6px);
 }
 .guitar-deck {
   padding: clamp(15px, 2.7vw, 30px);
@@ -219,6 +213,13 @@
   transform: translate(-50%, -50%);
   pointer-events: none;
   background: url("/studio/acoustic-soundboard.webp") center/100% 100% no-repeat;
+}
+.guitar-print::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, #ffb4772e, transparent 42%, #52213b18 72%, #ffb97921);
+  pointer-events: none;
 }
 .guitar-wires {
   display: block;
@@ -438,8 +439,8 @@
   border-color: #262126;
 }
 .reply-keys i[data-lit="true"] {
-  background: #90e9cf;
-  box-shadow: inset 0 -4px #5cae95;
+  background: #ffda99;
+  box-shadow: inset 0 -4px #ce9144;
 }
 .bass-meter {
   display: flex;
@@ -581,7 +582,10 @@
 }
 @media (max-width: 680px) and (orientation: portrait) {
   .guitar-print {
-    width: max(218cqw, 310cqh, 835px);
+    /* Keep the sound hole and bridge visible together on a narrow phone. */
+    width: min(222cqw, max(190cqw, 310cqh));
+    left: 100%;
+    transform: translate(-92%, -50%);
   }
 }
 @media (max-width: 680px) and (max-height: 670px) and (orientation: portrait) {
@@ -632,18 +636,27 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .guitar-dialog[open] {
-    animation: pick-up-guitar 0.22s cubic-bezier(0.2, 0.7, 0.2, 1);
+  .studio-stage {
+    transition: transform .32s cubic-bezier(.25,.72,.2,1);
   }
-  @keyframes pick-up-guitar {
-    from {
-      opacity: 0;
-      transform: translate(-12px, 6px) scale(0.985);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
+  [data-close-up="keys"] .studio-stage {
+    transform-origin: 50% 86%;
+    transform: scale(1.045);
+  }
+  [data-close-up="guitar"] .studio-stage {
+    transform-origin: 7% 54%;
+    transform: scale(1.045);
+  }
+  .guitar-dialog[open] {
+    --from: -2% 1%;
+    animation: approach-instrument .29s cubic-bezier(.2,.8,.2,1);
+  }
+  .guitar-dialog.piano-dialog { --from: 0 4%; }
+  .guitar-dialog[open]::backdrop { animation: soften-desk .27s ease-out; }
+  @keyframes soften-desk { from { opacity: 0; } }
+  @keyframes approach-instrument {
+    from { opacity: 0; translate: var(--from); scale: .96; }
+    to { opacity: 1; translate: 0 0; scale: 1; }
   }
 }
 
@@ -681,27 +694,6 @@
 .fret[data-intro-fret="true"] i {
   background: #ffdfa2;
   box-shadow: 0 0 6px #edbd78;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .desk-guitar i[data-role="intro"] {
-    animation: picked-intro-string 0.4s ease-out;
-  }
-  @keyframes picked-intro-string {
-    0%,
-    35% {
-      transform: translateX(1.2px);
-    }
-    16%,
-    52% {
-      transform: translateX(-1px);
-    }
-    75% {
-      transform: translateX(0.45px);
-    }
-    100% {
-      transform: none;
-    }
-  }
 }
 @media (max-width: 700px) and (orientation: portrait) {
   .studio-intro-controls {

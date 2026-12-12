@@ -63,8 +63,9 @@ class StudioDuet {
     this.performed = true;
     for (const voice of voices) {
       const { spec } = voice;
-      this.remember("guitar", spec.pitch, spec.at, spec.strength);
-      this.voice(spec, voice);
+      const event = this.remember(spec.part, spec.pitch, spec.at, spec.strength);
+      const id = this.voice(spec, voice);
+      if (spec.part === "keys") this.held.set(voice.pointer, { voice: id, event });
       voice.light?.cancel();
     }
     if (this.phrase.length) this.waitForSpace();
@@ -121,12 +122,15 @@ class StudioDuet {
       pitch: spec.pitch,
       keyNote: spec.keyNote,
       string: spec.string,
+      along: spec.along,
+      duration: spec.length,
       role: spec.role,
     };
     const entry = { display, visible: delay < 0.015 };
     const ended = () => {
       if (this.notes.delete(id)) {
         clearTimeout(entry.light);
+        clearTimeout(entry.lift);
         this.publish();
       }
     };
@@ -135,6 +139,8 @@ class StudioDuet {
       entry.release = sounding.release;
     } else entry.release = this.audio.sound(spec, ended);
     this.notes.set(id, entry);
+    if (spec.part === "keys" && spec.length != null)
+      this.raiseKey(entry, spec.at + spec.length);
     if (!entry.visible)
       entry.light = setTimeout(() => {
         entry.visible = true;
@@ -144,10 +150,19 @@ class StudioDuet {
     return id;
   }
 
+  // The physical key rises on release while the damper tail is still audible.
+  raiseKey(entry, at) {
+    entry.lift = setTimeout(() => {
+      entry.display = { ...entry.display, lifted: true };
+      this.publish();
+    }, Math.max(0, at - this.audio.ctx.currentTime) * 1000);
+  }
+
   release(id, at) {
     const entry = this.notes.get(id);
     if (!entry) return;
     clearTimeout(entry.light);
+    clearTimeout(entry.lift);
     this.notes.delete(id);
     entry.release(at);
   }
@@ -197,12 +212,12 @@ class StudioDuet {
     this.phrase = [];
   }
 
-  keyDown(id, note, octave) {
+  keyDown(id, note, octave, strength = 0.82) {
     const pitch = note + 12 * octave;
     if (this.held.get(id)?.event.pitch === pitch || !this.activate()) return;
     this.keyUp(id);
     const at = this.audio.ctx.currentTime;
-    const event = this.remember("keys", pitch, at, 0.82);
+    const event = this.remember("keys", pitch, at, strength);
     const voice = this.voice({ ...event, keyNote: note, role: "player" });
     this.held.set(id, { voice, event });
     this.accompany();
@@ -222,10 +237,14 @@ class StudioDuet {
     held.event.end = this.audio.ctx.currentTime;
     this.held.delete(id);
     if (ringOut) {
-      // A quick click still has a discernible pitch. The key stays lit until
-      // the audio source ends, including when down and up share one paint.
+      // Keep a short attack even when down and up share one paint.
       const releaseAt = Math.max(held.event.end, held.event.at + 0.16);
-      this.notes.get(held.voice)?.release(releaseAt);
+      const entry = this.notes.get(held.voice);
+      if (entry) {
+        entry.display = { ...entry.display, duration: releaseAt - held.event.at };
+        this.raiseKey(entry, Math.max(held.event.end, held.event.at + 0.085));
+        entry.release(releaseAt);
+      }
     } else {
       this.release(held.voice);
     }
@@ -238,7 +257,7 @@ class StudioDuet {
       if (typeof id === "string") this.keyUp(id);
   }
 
-  pluck(string, pitch, strength = 0.85, stroke, inputTime = performance.now()) {
+  pluck(string, pitch, strength = 0.85, stroke, inputTime = performance.now(), along) {
     const revision = this.guitarRevision;
     return this.activate(() => {
       if (stroke?.cancelled || revision !== this.guitarRevision) return;
@@ -246,7 +265,7 @@ class StudioDuet {
       const event = this.remember("guitar", pitch, at, strength);
       for (const [id, entry] of this.notes)
         if (entry.display.string === string) this.release(id, at);
-      this.voice({ ...event, string, role: "player" });
+      this.voice({ ...event, string, along, role: "player" });
       this.accompany();
       this.waitForSpace();
     });

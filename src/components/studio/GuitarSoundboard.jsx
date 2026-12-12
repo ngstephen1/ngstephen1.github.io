@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { deskGuitarLayout } from "./guitarPicking";
 import useGuitarPicking from "./useGuitarPicking";
 
 // Measured on the unstrung guitar photograph, in a 900 × 506 reference frame.
@@ -11,7 +12,9 @@ function wireY(string, x) {
   return neck + ((pin - neck) * x) / bridgeX;
 }
 
-function Wires({ notes }) {
+// Pin each wire at both ends and excite its first two modes at the pick.
+// The desk projection and the close-up share this animation and note clock.
+export function Wires({ notes, desk = false }) {
   const canvas = useRef(null);
   const live = useRef(notes);
   const repaint = useRef(null);
@@ -21,6 +24,7 @@ function Wires({ notes }) {
   }, [notes]);
   useEffect(() => {
     const element = canvas.current;
+    const [width, height] = desk ? [188, 560] : [900, 506];
     const context = element.getContext("2d");
     if (!context) return;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -28,61 +32,69 @@ function Wires({ notes }) {
     function paint(now) {
       frame = null;
       const ctx = context;
-      ctx.setTransform(element.width / 900, 0, 0, element.height / 506, 0, 0);
-      ctx.clearRect(0, 0, 900, 506);
+      ctx.setTransform(element.width / width, 0, 0, element.height / height, 0, 0);
+      ctx.clearRect(0, 0, width, height);
       let vibrating = false;
       for (let string = 0; string < 6; string++) {
         const note = live.current.findLast(
           (n) => n.part === "guitar" && n.string === string,
         );
         const age = note ? Math.max(0, (now - note.born) / 1000) : Infinity;
-        const amplitude =
-          note && !motion.matches
-            ? 4 * note.strength * Math.exp(-4.6 * age)
-            : 0;
-        if (amplitude > 0.07) vibrating = true;
+        const pick = Math.min(0.96, Math.max(0.04, note?.along ?? 0.64));
+        const energy = note ? note.strength * Math.exp(-4.8 * age) : 0;
+        const amplitude = motion.matches ? 0 : energy * (desk ? 1.65 : 5.4) * (1 - string * 0.07);
+        const shine = motion.matches ? (note ? 0.55 : 0) : Math.min(1, energy * 1.4);
+        if (shine > 0.012 && !motion.matches) vibrating = true;
+        if (desk && !note) continue;
+
+        const { nut, bridge } = deskGuitarLayout;
+        const ax = desk ? nut.x + string * nut.spacing : 0;
+        const ay = desk ? nut.y - 128 : wireY(string, 0);
+        const bx = desk ? bridge.x + string * bridge.spacing : bridgeX;
+        const by = desk ? bridge.y - 128 : wireY(string, bridgeX);
+        const oscillation = age * (67 + 3 * string);
         ctx.beginPath();
-        for (let step = 0; step <= 100; step++) {
-          const t = step / 100;
-          const wave =
-            amplitude > 0.07
-              ? amplitude *
-                Math.sin(Math.PI * t) *
-                Math.sin(3 * Math.PI * t - age * 78)
-              : 0;
-          const x = bridgeX * t,
-            y = wireY(string, x) + wave;
+        for (let step = 0; step <= 64; step++) {
+          const t = step / 64;
+          const wave = amplitude > 0.02 ? amplitude * (
+            Math.sin(Math.PI * t) * Math.sin(oscillation) +
+            Math.cos(Math.PI * pick) * Math.sin(2 * Math.PI * t) * Math.sin(2 * oscillation) * 0.55
+          ) : 0;
+          const x = ax + (bx - ax) * t + (desk ? wave : 0);
+          const y = ay + (by - ay) * t + (desk ? 0 : wave);
           if (step) ctx.lineTo(x, y);
           else ctx.moveTo(x, y);
         }
-        const gauge = 2.05 - string * 0.21;
-        ctx.lineWidth = gauge + 1.15;
-        ctx.strokeStyle = "#3a241cc9";
-        ctx.shadowColor = "#130b0b";
-        ctx.shadowBlur = 1.8;
-        ctx.shadowOffsetY = 2;
+        const gauge = (desk ? 1.3 : 2.14) * (1 - string * 0.103);
+        ctx.globalAlpha = desk ? Math.min(1, shine * 1.5) : 1;
+        ctx.lineWidth = gauge + (desk ? 0.5 : 1.05);
+        ctx.strokeStyle = "#301916c4";
+        ctx.shadowColor = "#100813a1";
+        ctx.shadowBlur = 2;
+        ctx.shadowOffsetY = 2 + amplitude * 0.25;
         ctx.stroke();
         ctx.shadowOffsetY = 0;
         ctx.lineWidth = gauge;
-        ctx.shadowColor = note
-          ? note.role === "reply"
-            ? "#82e2d1"
-            : "#ffcb86"
-          : "transparent";
-        ctx.shadowBlur = note ? 7 : 0;
-        ctx.strokeStyle = note
-          ? note.role === "reply"
-            ? "#b1ffed"
-            : "#ffe3a6"
-          : string < 3
-            ? "#d8ad77"
-            : "#d4cbc0";
+        ctx.shadowColor = "#8bffdc";
+        ctx.shadowBlur = 8 * shine;
+        const sheen = ctx.createLinearGradient(ax, ay, bx, by);
+        const metal = string < 3 ? "#c7a06b" : "#c6bdb8";
+        const center = Math.min(0.97, pick + (motion.matches || !note ? 0 : Math.min(0.18, age * 0.4)));
+        sheen.addColorStop(0, metal);
+        sheen.addColorStop(Math.max(0, center - 0.21), string < 3 ? "#efce9d" : "#dbcdc7");
+        sheen.addColorStop(center, shine > 0.02 ? "#dcfff3" : "#fff5e4");
+        sheen.addColorStop(Math.min(1, center + 0.19), metal);
+        sheen.addColorStop(1, "#9e815f");
+        ctx.strokeStyle = sheen;
         ctx.stroke();
         ctx.shadowBlur = 0;
-        ctx.fillStyle = "#33221c";
-        ctx.beginPath();
-        ctx.arc(bridgeX, wireY(string, bridgeX), 3, 0, Math.PI * 2);
-        ctx.fill();
+        if (!desk) {
+          ctx.fillStyle = "#33221c";
+          ctx.beginPath();
+          ctx.arc(bx, by, 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
       }
       if (vibrating) frame = requestAnimationFrame(paint);
     }
@@ -90,7 +102,7 @@ function Wires({ notes }) {
       if (frame == null) frame = requestAnimationFrame(paint);
     }
     function resize() {
-      const { width, height } = element.getBoundingClientRect();
+      const { clientWidth: width, clientHeight: height } = element;
       const scale = Math.min(
         window.devicePixelRatio || 1,
         2,
@@ -111,7 +123,7 @@ function Wires({ notes }) {
       cancelAnimationFrame(frame);
       repaint.current = null;
     };
-  }, []);
+  }, [desk]);
   return <canvas className="guitar-wires" ref={canvas} aria-hidden="true" />;
 }
 
@@ -129,7 +141,7 @@ export default function GuitarSoundboard({ duet, notes, frets }) {
       bridge: x > 736 && x < 826 && y > 147 && y < 349,
     };
   }
-  useGuitarPicking(board, { duet, frets, locate });
+  useGuitarPicking(board, { duet, frets, locate, bridgeStart: 736 / bridgeX });
   return (
     <div
       className="guitar-soundboard"

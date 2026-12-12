@@ -304,11 +304,12 @@ function Pad({ index, enabled, toggle, setCursor, reduced }) {
   );
 }
 
-function Desk({ mix, performing, reduced, onReady, backdrop }) {
+function Desk({ mix, performing, paused, reduced, onReady, backdrop }) {
   const texture = useLoader(THREE.TextureLoader, plateURL);
   texture.colorSpace = THREE.SRGBColorSpace;
   const { gl, camera, invalidate } = useThree();
   const drift = useRef({ x: 0, y: 0 });
+  const interacting = useRef(false);
   const moving = useRef({ x: 0, y: 0 });
   const dragging = useRef(null);
   const knobPoints = useMemo(() => rim(1231, 655, 19, 20), []);
@@ -333,16 +334,36 @@ function Desk({ mix, performing, reduced, onReady, backdrop }) {
       drift.current = { x: 0, y: 0 };
       invalidate();
     };
+    const stage = canvas.closest(".studio-world");
+    const pointers = new Set();
+    const hold = (e) => {
+      pointers.add(e.pointerId);
+      interacting.current = true;
+    };
+    const resume = (e) => {
+      if (e.type === "blur") pointers.clear();
+      else pointers.delete(e.pointerId);
+      interacting.current = pointers.size > 0;
+      invalidate();
+    };
+    const listeners = new AbortController();
+    const options = { capture: true, signal: listeners.signal };
+    stage.addEventListener("pointerdown", hold, options);
+    for (const type of ["pointerup", "pointercancel", "blur"])
+      window.addEventListener(type, resume, options);
     canvas.addEventListener("pointermove", move);
     canvas.addEventListener("pointerleave", rest);
     if (reduced) rest();
     return () => {
+      listeners.abort();
+      interacting.current = false;
       photo?.style.removeProperty("transform");
       canvas.removeEventListener("pointermove", move);
       canvas.removeEventListener("pointerleave", rest);
     };
   }, [gl, invalidate, onReady, reduced, backdrop]);
   useFrame((_, dt) => {
+    if (paused || interacting.current) return;
     const pos = moving.current,
       goal = drift.current;
     const factor = reduced

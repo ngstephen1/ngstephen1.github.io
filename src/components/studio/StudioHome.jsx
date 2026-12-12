@@ -6,6 +6,7 @@ import { Component, useCallback, useEffect, useLayoutEffect, useRef, useState } 
 import GuitarView, { DeskGuitar, DuetSwitch } from "./GuitarView";
 import useStudioDuet from "./useStudioDuet";
 import DeskControls from "./DeskControls";
+import PianoView from "./PianoView";
 import PlayableKeys from "./PlayableKeys";
 import SunsetWindow from "./SunsetWindow";
 import StudioSignature from "./StudioSignature";
@@ -13,6 +14,7 @@ import StudioSearch from "./StudioSearch";
 import useStudioMix from "./useStudioMix";
 import "./studio.css";
 import "./duet.css";
+import "./piano.css";
 
 const StudioScene = dynamic(() => import("./StudioScene"), { ssr: false });
 
@@ -31,11 +33,13 @@ export default function StudioHome() {
   const backdrop = useRef(null);
   const mix = useStudioMix();
   const [duet, duetState] = useStudioDuet(mix);
+  const { togglePlayback } = mix;
   useLayoutEffect(() => {
-    if (studio.current.takeInstruments?.(duet)) mix.togglePlayback();
-  }, [duet, mix.togglePlayback]);
+    if (studio.current.takeInstruments?.(duet)) togglePlayback();
+  }, [duet, togglePlayback]);
   const [windowOpen, setWindowOpen] = useState(true);
-  const [holdingGuitar, setHoldingGuitar] = useState(false);
+  const [closeUp, setCloseUp] = useState(null);
+  const returnTarget = useRef(null);
   const [guitarFingering, setGuitarFingering] = useState(null);
   const reduced = useReducedMotion();
   const entrance = useAnimationControls();
@@ -80,11 +84,22 @@ export default function StudioHome() {
     });
   }, [entrance, duet, reduced, settled]);
 
+  function approach(instrument) {
+    settle();
+    duet.beginPlaying();
+    returnTarget.current = studio.current.querySelector(instrument === "guitar" ? ".desk-guitar" : ".piano-housing");
+    setCloseUp(instrument);
+  }
+  function returnToDesk() {
+    setCloseUp(null);
+    returnTarget.current?.focus({ preventScroll: true });
+  }
   const [octave, setOctave] = useState(0);
   return (
     <section
       ref={studio}
       className="studio-home"
+      data-close-up={closeUp}
       data-studio-renderer={ready ? "ready" : "poster"}
       aria-label="Stephen’s producer studio"
     >
@@ -115,6 +130,7 @@ export default function StudioHome() {
                   backdrop={backdrop}
                   mix={mix}
                   performing={duetState.notes.length > 0}
+                  paused={!!closeUp || duetState.notes.some(note => note.role === "player")}
                   reduced={reduced}
                   onReady={onReady}
                 />
@@ -126,6 +142,17 @@ export default function StudioHome() {
               aria-label={windowOpen ? "Close studio window" : "Open studio window"}
               title={windowOpen ? "Close studio window" : "Open studio window"}
               onClick={() => setWindowOpen(open => !open)}
+            />
+            <div className="studio-daylight" aria-hidden="true" />
+            <div className="studio-reflection" aria-hidden="true" />
+            <button
+              type="button"
+              className="piano-housing"
+              tabIndex={0}
+              aria-haspopup="dialog"
+              aria-label="Move closer to the keyboard"
+              title="Move closer to the keyboard"
+              onClick={() => approach("keys")}
             />
             <DeskControls
               mix={mix}
@@ -143,14 +170,13 @@ export default function StudioHome() {
               duet={duet}
               frets={guitarFingering?.frets ?? duetState.chord.shape}
               notes={duetState.notes}
-              onPickup={() => {
-                settle();
-                duet.beginPlaying();
-                setHoldingGuitar(true);
-              }}
+              onPickup={() => approach("guitar")}
             />
             <StudioSearch
+              state={duetState}
+              closeUp={closeUp}
               settle={() => {
+                duet.releaseTypingKeys();
                 settle();
                 duet.stopIntro();
               }}
@@ -191,16 +217,26 @@ export default function StudioHome() {
           playbackTime={mix.playbackTime}
         />
       </div>
-      {holdingGuitar && (
+      {closeUp === "keys" && (
+        <PianoView
+          duet={duet}
+          state={duetState}
+          octave={octave}
+          setOctave={setOctave}
+          settle={settle}
+          onClose={returnToDesk}
+        />
+      )}
+      {closeUp === "guitar" && (
         <GuitarView
           duet={duet}
           state={duetState}
           fingering={guitarFingering}
           setFingering={setGuitarFingering}
-          onClose={() => setHoldingGuitar(false)}
+          onClose={returnToDesk}
         />
       )}
-      {duetState.error && !holdingGuitar && (
+      {duetState.error && !closeUp && (
         <p className="studio-error" role="alert">
           {duetState.error}
         </p>

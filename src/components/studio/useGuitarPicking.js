@@ -4,12 +4,13 @@ import { useLayoutEffect, useRef } from "react";
 import { tuning } from "./duetMusic";
 import { bindGuitarPicking } from "./guitarPicking";
 
-export default function useGuitarPicking(elementRef, { duet, frets, locate, onBodyTap }) {
+export default function useGuitarPicking(elementRef, { duet, frets, locate, onBodyTap, bridgeStart }) {
   const controller = useRef(null);
   useLayoutEffect(() => {
     const element = elementRef.current;
     const settings = {
       locate,
+      bridgeStart,
       pitches: tuning.map((pitch, string) => pitch + frets[string]),
       pluck: (...args) => duet.pluck(...args),
       unlock: () => duet.activate(),
@@ -26,7 +27,7 @@ export default function useGuitarPicking(elementRef, { duet, frets, locate, onBo
       delete element.openGuitarWhenReady;
       onBodyTap?.();
     }
-  }, [duet, elementRef, frets, locate, onBodyTap]);
+  }, [duet, elementRef, frets, locate, onBodyTap, bridgeStart]);
 
   useLayoutEffect(() => () => {
     controller.current?.dispose();
